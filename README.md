@@ -1,56 +1,61 @@
-# Welcome to your Expo app 👋
+# Stocky
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Know what's at home. A family pantry tracker: React Native (Expo SDK 58) + Supabase.
 
-## Get started
+## Run it locally
 
-1. Install dependencies
-
+1. Start Docker Desktop, then the local backend (applies `supabase/migrations`):
    ```bash
-   npm install
+   npx supabase start -x studio,imgproxy,vector,logflare,edge-runtime,storage-api,supavisor
    ```
-
-2. Start the app
-
+2. `.env.local` already points at local Supabase. On an Android emulator change the URL to `http://10.0.2.2:54321`.
+3. Build and open a development build (Expo Go won't work: it doesn't include `react-native-keyboard-controller`):
    ```bash
-   npx expo start
+   npx expo run:ios      # or: npx expo run:android
    ```
+4. Sign-in codes don't go to a real inbox locally. Open Mailpit at http://127.0.0.1:54324 to read them.
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+Checks without a phone (local Supabase running):
 ```bash
-npm run reset-project
+node --no-warnings --env-file=.env.local scripts/test-onboarding.mjs
+node --no-warnings --env-file=.env.local scripts/test-pantry.mjs
+node --no-warnings --env-file=.env.local scripts/test-parse-list.mjs
+node --no-warnings --env-file=.env.local scripts/test-shopping.mjs
+node --no-warnings --env-file=.env.local scripts/test-lifetime.mjs
+node --no-warnings --env-file=.env.local scripts/test-account.mjs
+node --no-warnings scripts/test-learning.mjs
+node --no-warnings scripts/test-reminders.mjs
+node --no-warnings scripts/test-streak.mjs
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Flow built so far
 
-### Other setup steps
+Welcome → email → 6-digit code → your name → start a new home (name + people count → invite code to share) **or** join with a family code → ready → Pantry (placeholder).
+Quitting halfway resumes at the right step. Route guards live in `src/app/_layout.tsx`.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Moving to your cloud Supabase project
 
-## Learn more
+- `npx supabase link --project-ref <ref>` then `npx supabase db push`.
+- Authentication → Email templates: put `{{ .Token }}` in **Magic link** and **Confirm signup** (copy `supabase/templates/otp.html`), or people get a link instead of a code.
+- Set up custom SMTP before launch; Supabase's built-in mailer is rate-limited.
+- Replace the two values in `.env.local` with the project URL and publishable key.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Plans (free up to 15 items; Monthly, Yearly or Lifetime for the whole home)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+The database refuses a 16th pantry item unless the home is unlocked (`unlocked_until` null = lifetime, otherwise the subscription's end date). Only the `verify-unlock` function and the `revenuecat-webhook` write it.
 
-## Join the community
+1. Play Console → Monetize: a one-time product `stocky_lifetime` (₹249) and a subscription with monthly + yearly base plans, priced in INR.
+2. RevenueCat: entitlement `stocky_pro` attached to all three; current offering with **Monthly**, **Annual** and **Lifetime** packages.
+3. `.env.local`: `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY=goog_…`.
+4. Server: `npx supabase secrets set REVENUECAT_SECRET_KEY=sk_… REVENUECAT_WEBHOOK_SECRET=<random>`, then `npx supabase functions deploy verify-unlock` and `npx supabase functions deploy revenuecat-webhook --no-verify-jwt`.
+5. RevenueCat → Integrations → Webhooks: URL `https://<project>.supabase.co/functions/v1/revenuecat-webhook`, Authorization header `Bearer <REVENUECAT_WEBHOOK_SECRET>`.
+6. Test with a Play licence tester (subscriptions renew every few minutes in test mode).
 
-Join our community of developers creating universal apps.
+Try the paid state locally: `node --env-file=.env.local scripts/unlock-home.mjs you@example.com` (`--lock` to undo; needs `SUPABASE_SECRET_KEY`).
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Before the first Play Store upload
+
+- Fill in `src/constants/links.ts`: privacy policy URL, account-deletion web page URL (Play asks for both), support email.
+
+- `com.stocky.home` is a placeholder package name and can't be changed after publishing. Confirm it.
+- Thiings product icons need the Indie licence for a paid app.
