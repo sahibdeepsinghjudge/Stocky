@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
@@ -22,6 +22,7 @@ import { usePantry } from '@/providers/pantry';
 import { useSession } from '@/providers/session';
 import { makeStyles, useTheme } from '@/providers/theme';
 import { Mascot } from '@/components/mascot';
+import { Toggle } from '@/components/toggle';
 
 const RING = 2 * Math.PI * 52;
 const LEVELS = [
@@ -237,9 +238,8 @@ function ItemDetail({ item, now }: { item: PantryItem; now: number }) {
               {item.learned_count > 0 ? `Tuned from ${item.learned_count} ${item.learned_count === 1 ? 'update' : 'updates'}` : "Using Stocky's starting guess"}
             </Text>
           </View>
-          <Switch
+          <Toggle
             value={item.auto_learn}
-            trackColor={{ true: Colors.brand }}
             onValueChange={async (v) => {
               haptic.select();
               try {

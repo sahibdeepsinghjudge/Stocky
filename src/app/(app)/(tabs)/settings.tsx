@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
-import { Linking, Pressable, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { Linking, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { router } from 'expo-router';
@@ -9,6 +9,7 @@ import { router } from 'expo-router';
 import { Button } from '@/components/button';
 import { asVariant, Mascot } from '@/components/mascot';
 import { Screen } from '@/components/screen';
+import { Toggle } from '@/components/toggle';
 import { LINKS } from '@/constants/links';
 import { Radius } from '@/constants/theme';
 import { confirmDialog, notify } from '@/lib/confirm';
@@ -124,9 +125,8 @@ export default function SettingsScreen() {
                 <Text style={Type.headline}>Running-low reminders</Text>
                 <Text style={Type.footnote}>On this phone. At most one an evening.</Text>
               </View>
-              <Switch
+              <Toggle
                 value={reminders === 'on'}
-                trackColor={{ true: Colors.brand }}
                 accessibilityLabel="Running-low reminders"
                 onValueChange={async (on) => {
                   haptic.select();
@@ -147,9 +147,8 @@ export default function SettingsScreen() {
             <Text style={Type.headline}>Sounds</Text>
             <Text style={Type.footnote}>Chirps, pops and a little cheer when you restock.</Text>
           </View>
-          <Switch
+          <Toggle
             value={soundsOn}
-            trackColor={{ true: Colors.brand }}
             accessibilityLabel="Sounds"
             onValueChange={(on) => {
               setSounds(on);

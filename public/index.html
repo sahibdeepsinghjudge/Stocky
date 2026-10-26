@@ -24,16 +24,36 @@
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
       /* These styles make the body full-height */
+      :root {
+        --ground: #f2f2f7;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ground: #000000;
+        }
+      }
       html,
       body {
         height: 100%;
-        background-color: #f2f2f7;
+        background-color: var(--ground);
       }
-      @media (prefers-color-scheme: dark) {
-        html,
-        body {
-          background-color: #000000;
-        }
+      /* Pin the page to the visible screen. On iPhone home-screen apps "100%" can be taller
+         than what's visible, which pushes the tab bar under the bottom edge. */
+      body {
+        position: fixed;
+        inset: 0;
+      }
+      /* A solid strip behind the status bar. Safari tints that area to match a fixed element
+         touching the top instead of blurring whatever is underneath. */
+      #status-bar-fill {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: env(safe-area-inset-top);
+        background-color: var(--ground);
+        z-index: 10;
+        pointer-events: none;
       }
       /* These styles disable body scrolling if you are using <ScrollView> */
       body {
@@ -69,5 +89,6 @@
     </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
+    <div id="status-bar-fill"></div>
   </body>
 </html>

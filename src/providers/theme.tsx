@@ -1,5 +1,5 @@
-import { createContext, use, useMemo, useSyncExternalStore, type PropsWithChildren } from 'react';
-import { StyleSheet, useColorScheme } from 'react-native';
+import { createContext, use, useEffect, useMemo, useSyncExternalStore, type PropsWithChildren } from 'react';
+import { Platform, StyleSheet, useColorScheme } from 'react-native';
 
 import { makeType, palettes, type Palette, type TypeSet } from '@/constants/theme';
 
@@ -49,6 +49,12 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   const choice = useAppearance();
   const scheme = choice === 'system' ? (system === 'dark' ? 'dark' : 'light') : choice;
   const theme = useMemo(() => themes[scheme], [scheme]);
+  // Web: the page background and status-bar strip (public/index.html) follow the app's choice too.
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    document.documentElement.style.setProperty('--ground', theme.Colors.ground);
+    document.documentElement.style.colorScheme = scheme;
+  }, [theme, scheme]);
   return <ThemeContext value={theme}>{children}</ThemeContext>;
 }
 
