@@ -15,7 +15,7 @@ import { feedback } from '@/lib/feedback';
 import { haptic } from '@/lib/haptics';
 import { removeItem, setLevel, updateUsage } from '@/lib/pantry-actions';
 import { addToList, listEntryFor } from '@/lib/shopping';
-import { stockLabel, stockOf, tones, type PantryItem } from '@/lib/stock';
+import { LASTS_DAYS, lastsIndex, lastsLabel, stockLabel, stockOf, tones, type PantryItem } from '@/lib/stock';
 import { friendlyError } from '@/lib/supabase';
 import { formatAmount } from '@/lib/units';
 import { usePantry } from '@/providers/pantry';
@@ -120,7 +120,9 @@ function ItemDetail({ item, now }: { item: PantryItem; now: number }) {
         ? 'Runs out today'
         : stock.daysLeft === 1
           ? 'Runs out tomorrow'
-          : `Runs out ${new Date(now + (stock.remaining / perDay) * 86_400_000).toLocaleDateString('en-IN', { weekday: 'long' })}`;
+          : stock.daysLeft < 7
+            ? `Runs out ${new Date(now + (stock.remaining / perDay) * 86_400_000).toLocaleDateString('en-IN', { weekday: 'long' })}`
+            : `Runs out around ${new Date(now + (stock.remaining / perDay) * 86_400_000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`;
 
   return (
     <Screen back="Pantry" footer={<Button title="Refilled" onPress={() => router.push({ pathname: '/add', params: { id: item.id } })} />}>
@@ -203,22 +205,24 @@ function ItemDetail({ item, now }: { item: PantryItem; now: number }) {
       </View>
 
       <View style={styles.card}>
-        <View style={styles.inline}>
-          <Text style={Type.body}>Each person uses</Text>
-          <MiniStepper
-            label="Each person uses per day"
-            value={Math.round(daily * 1000)}
-            min={1}
-            max={1_000_000_000}
-            onChange={(v) => {
-              // ±10% per tap, whatever the unit.
-              const next = v > Math.round(daily * 1000) ? daily * 1.1 : daily / 1.1;
-              setDaily(next);
-              queueUsage({ daily_use: next });
-            }}
-            format={() => `${amount(daily)}/day`}
-          />
-        </View>
+        {full > 0 ? (
+          <View style={styles.inline}>
+            <Text style={Type.body}>A full pack lasts</Text>
+            <MiniStepper
+              label="A full pack lasts"
+              value={lastsIndex(full / (daily * users))}
+              min={0}
+              max={LASTS_DAYS.length - 1}
+              onChange={(i) => {
+                // Not every item is daily (a curry packet, ketchup): spread the pack over the chosen days.
+                const next = full / (LASTS_DAYS[i] * users);
+                setDaily(next);
+                queueUsage({ daily_use: next });
+              }}
+              format={(i) => lastsLabel(LASTS_DAYS[i])}
+            />
+          </View>
+        ) : null}
         <View style={styles.inline}>
           <Text style={Type.body}>Used by</Text>
           <MiniStepper

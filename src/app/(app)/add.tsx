@@ -13,9 +13,9 @@ import { Radius } from '@/constants/theme';
 import { CATEGORY_LABELS, useCatalog, type CatalogItem } from '@/lib/catalog';
 import { feedback } from '@/lib/feedback';
 import { haptic } from '@/lib/haptics';
-import { addStock, estimateText } from '@/lib/pantry-actions';
+import { addStock, estimateText, runsOutText } from '@/lib/pantry-actions';
 import { parseList, type ParsedLine } from '@/lib/parse-list';
-import { stockOf, type PantryItem } from '@/lib/stock';
+import { LASTS_DAYS, lastsIndex, lastsLabel, stockOf, type PantryItem } from '@/lib/stock';
 import { isFreeLimitError } from '@/lib/purchases';
 import { friendlyError } from '@/lib/supabase';
 import { formatAmount, type Unit } from '@/lib/units';
@@ -113,7 +113,8 @@ function PickPane({ household, header, onAdded }: PaneProps) {
   const [users, setUsers] = useState(initial.users);
   const [customUnit, setCustomUnit] = useState<Unit>('pcs');
   const [customAmount, setCustomAmount] = useState('');
-  const [customDays, setCustomDays] = useState(CUSTOM_DAYS_DEFAULT);
+  // Index into LASTS_DAYS once the user sets "Lasts about"; null = Stocky's guess.
+  const [lastsPick, setLastsPick] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -130,9 +131,10 @@ function PickPane({ household, header, onAdded }: PaneProps) {
   const unit: Unit = selected?.kind === 'catalog' ? selected.item.unit : (existing?.unit ?? customUnit);
   const noun = selected?.kind === 'catalog' ? selected.item.count_noun : null;
   const amount = selected?.kind === 'catalog' ? selected.item.sizes[sizeIdx] * packs : parseFloat(customAmount.replace(',', '.')) || 0;
-  const dailyUse =
-    existing?.daily_use ?? (selected?.kind === 'catalog' ? selected.item.daily_use : amount / (customDays * Math.max(1, users)));
   const total = remaining + amount;
+  const guessedUse = existing?.daily_use ?? (selected?.kind === 'catalog' ? selected.item.daily_use : amount / (CUSTOM_DAYS_DEFAULT * Math.max(1, users)));
+  const dailyUse = lastsPick !== null && total > 0 ? total / (LASTS_DAYS[lastsPick] * Math.max(1, users)) : guessedUse;
+  const lastsShown = lastsPick ?? lastsIndex(total > 0 ? total / (guessedUse * Math.max(1, users)) : CUSTOM_DAYS_DEFAULT);
   const name = selected?.kind === 'catalog' ? selected.item.name : (selected?.name.trim() ?? '');
 
   const select = (next: Selection) => {
@@ -144,7 +146,7 @@ function PickPane({ household, header, onAdded }: PaneProps) {
     setPacks(1);
     setUsers(prev?.users_count ?? household.people_count);
     setCustomAmount('');
-    setCustomDays(CUSTOM_DAYS_DEFAULT);
+    setLastsPick(null);
     setError(null);
   };
 
@@ -161,6 +163,7 @@ function PickPane({ household, header, onAdded }: PaneProps) {
         custom: selected.kind === 'custom' ? { name, unit, dailyUse } : undefined,
         amount,
         users,
+        dailyUse: lastsPick !== null ? dailyUse : undefined,
       });
       upsertLocal(row);
       // Refilling something you had → celebration; a brand-new item → a little pop.
@@ -261,18 +264,17 @@ function PickPane({ household, header, onAdded }: PaneProps) {
                 keyboardType="decimal-pad"
                 placeholder={unit === 'pcs' ? 'e.g. 6' : 'e.g. 500'}
               />
-              {!existing ? (
-                <View style={styles.inline}>
-                  <Text style={Type.body}>Usually lasts</Text>
-                  <MiniStepper label="Usually lasts" value={customDays} onChange={setCustomDays} max={90} format={(n) => `${n} ${n === 1 ? 'day' : 'days'}`} />
-                </View>
-              ) : null}
             </View>
           )}
 
           <View style={styles.inline}>
             <Text style={Type.body}>Used by</Text>
             <MiniStepper label="People who use it" value={users} onChange={setUsers} format={people} />
+          </View>
+
+          <View style={styles.inline}>
+            <Text style={Type.body}>Lasts about</Text>
+            <MiniStepper label="Lasts about" value={lastsShown} onChange={setLastsPick} min={0} max={LASTS_DAYS.length - 1} format={(i) => lastsLabel(LASTS_DAYS[i])} />
           </View>
 
           {amount > 0 ? (
@@ -282,7 +284,7 @@ function PickPane({ household, header, onAdded }: PaneProps) {
                 <Path d="M12 7v5l3 2" />
               </Svg>
               <View style={{ flex: 1 }}>
-                <Text style={styles.estimateText}>{estimateText(total, dailyUse, users)}</Text>
+                <Text style={styles.estimateText}>{runsOutText(total, dailyUse, users)}</Text>
                 {existing ? <Text style={[Type.footnote, { color: Colors.brandText }]}>Tops up to {formatAmount(total, unit, noun)}</Text> : null}
               </View>
             </View>

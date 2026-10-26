@@ -68,3 +68,28 @@ export function stockLabel(s: Stock, short = false): string {
   if (short) return `${s.daysLeft} ${s.daysLeft === 1 ? 'day' : 'days'}`;
   return `~${s.daysLeft} ${s.daysLeft === 1 ? 'day' : 'days'} left`;
 }
+
+/**
+ * "Lasts about" choices: day by day for two weeks, then the gaps people actually think in.
+ * Occasional items (a curry packet, ketchup, detergent) are set this way: the pack runs out
+ * in the chosen days, and daily_use is just quantity spread over them.
+ */
+export const LASTS_DAYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 21, 30, 45, 60, 90, 120, 180, 365];
+
+/** Index of the choice closest to `days` (for prefilling from the current estimate). */
+export function lastsIndex(days: number): number {
+  let best = 0;
+  LASTS_DAYS.forEach((d, i) => {
+    if (Math.abs(d - days) < Math.abs(LASTS_DAYS[best] - days)) best = i;
+  });
+  return best;
+}
+
+/** "1 day", "10 days", "3 weeks", "1 month", "6 months", "1 year" */
+export function lastsLabel(days: number): string {
+  if (days >= 365) return '1 year';
+  if (days === 45) return '1½ months';
+  if (days >= 30) return `${days / 30} ${days === 30 ? 'month' : 'months'}`;
+  if (days >= 21) return `${days / 7} weeks`;
+  return `${days} ${days === 1 ? 'day' : 'days'}`;
+}

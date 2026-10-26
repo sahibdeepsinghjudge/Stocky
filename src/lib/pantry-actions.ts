@@ -16,6 +16,8 @@ export type NewStock = {
   custom?: { name: string; unit: Unit; dailyUse: number };
   amount: number;
   users: number;
+  /** Set when the user picked "Lasts about N days": replaces the guessed per-person rate. */
+  dailyUse?: number;
 };
 
 /**
@@ -23,14 +25,15 @@ export type NewStock = {
  * so the estimate never jumps backwards. Every add is logged for the learning step.
  */
 export async function addStock(input: NewStock): Promise<PantryItem> {
-  const { householdId, existing, catalog, custom, amount, users } = input;
+  const { householdId, existing, catalog, custom, amount, users, dailyUse } = input;
   const now = new Date().toISOString();
+  const override = dailyUse !== undefined ? { daily_use: dailyUse } : {};
 
   let row: PantryItem;
   if (existing) {
     const { data, error } = await supabase
       .from('pantry_items')
-      .update({ quantity: (input.remaining ?? 0) + amount, capacity: (input.remaining ?? 0) + amount, stocked_at: now, users_count: users })
+      .update({ quantity: (input.remaining ?? 0) + amount, capacity: (input.remaining ?? 0) + amount, stocked_at: now, users_count: users, ...override })
       .eq('id', existing.id)
       .select()
       .single();
@@ -42,7 +45,7 @@ export async function addStock(input: NewStock): Promise<PantryItem> {
       : { catalog_id: null, name: custom!.name, emoji: null, unit: custom!.unit, count_noun: null, daily_use: custom!.dailyUse };
     const { data, error } = await supabase
       .from('pantry_items')
-      .insert({ ...base, household_id: householdId, quantity: amount, capacity: amount, stocked_at: now, users_count: users })
+      .insert({ ...base, ...override, household_id: householdId, quantity: amount, capacity: amount, stocked_at: now, users_count: users })
       .select()
       .single();
     if (error) throw error;
@@ -111,6 +114,16 @@ export async function updateUsage(
 export async function removeItem(item: PantryItem): Promise<void> {
   const { error } = await supabase.from('pantry_items').delete().eq('id', item.id);
   if (error) throw error;
+}
+
+/** "Runs out around Thu, 29 Oct": the Add sheet shows this under "Lasts about". */
+export function runsOutText(totalAmount: number, dailyUse: number, users: number): string {
+  const days = totalAmount / (dailyUse * Math.max(1, users));
+  if (!Number.isFinite(days) || days <= 0) return '';
+  if (days < 1) return 'Runs out today';
+  const date = new Date(Date.now() + days * 86_400_000);
+  const format: Intl.DateTimeFormatOptions = days < 300 ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' };
+  return `Runs out around ${date.toLocaleDateString('en-IN', format)}`;
 }
 
 /** "Lasts about 5 days · until Thursday" */

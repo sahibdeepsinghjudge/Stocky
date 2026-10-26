@@ -8,6 +8,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { Button } from '@/components/button';
 import { Mascot } from '@/components/mascot';
+import { SafeAreaFix } from '@/components/safe-area-fix';
 import { setupPurchases } from '@/lib/purchases';
 import { onboardingStep, SessionProvider, useSession } from '@/providers/session';
 import { makeStyles, ThemeProvider, useTheme } from '@/providers/theme';
@@ -18,14 +19,16 @@ export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
 
   return (
-    <ThemeProvider>
-      <KeyboardProvider>
-        <SessionProvider>
-          <ThemedStatusBar />
-          <RootNavigator fontsLoaded={fontsLoaded} />
-        </SessionProvider>
-      </KeyboardProvider>
-    </ThemeProvider>
+    <SafeAreaFix>
+      <ThemeProvider>
+        <KeyboardProvider>
+          <SessionProvider>
+            <ThemedStatusBar />
+            <RootNavigator fontsLoaded={fontsLoaded} />
+          </SessionProvider>
+        </KeyboardProvider>
+      </ThemeProvider>
+    </SafeAreaFix>
   );
 }
 
