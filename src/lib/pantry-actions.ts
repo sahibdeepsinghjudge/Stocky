@@ -65,8 +65,9 @@ export type LevelResult = { row: PantryItem; before: number; observed: number | 
  * That's the learning signal: compare with what was bought since stocked_at, nudge daily_use,
  * then restart the burn-down from the true amount.
  */
-export async function setLevel(item: PantryItem, actualRemaining: number): Promise<LevelResult> {
-  const observed = item.auto_learn ? observedDailyUse(item, actualRemaining) : null;
+export async function setLevel(item: PantryItem, actualRemaining: number, now = Date.now()): Promise<LevelResult> {
+  // `now` is the pantry clock, so days spent paused don't count as days of use.
+  const observed = item.auto_learn ? observedDailyUse(item, actualRemaining, now) : null;
   const daily_use = observed !== null ? learnDailyUse(item.daily_use, observed, item.learned_count) : item.daily_use;
   const { data, error } = await supabase
     .from('pantry_items')

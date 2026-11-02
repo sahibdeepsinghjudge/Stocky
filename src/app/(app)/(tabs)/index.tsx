@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, { Keyframe } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
@@ -10,12 +11,16 @@ import { ItemIcon } from '@/components/item-icon';
 import { asVariant, Mascot } from '@/components/mascot';
 import { Meter } from '@/components/meter';
 import { PantryPrompts } from '@/components/pantry-prompts';
+import { PressableScale } from '@/components/pressable-scale';
 import { StreakPill } from '@/components/streak';
+import { Ease, Motion } from '@/constants/motion';
 import { Radius } from '@/constants/theme';
 import { CATEGORY_LABELS, useCatalog } from '@/lib/catalog';
+import { confirmDialog, notify } from '@/lib/confirm';
 import { feedback } from '@/lib/feedback';
 import { haptic } from '@/lib/haptics';
 import { useMembers } from '@/lib/members';
+import { friendlyError } from '@/lib/supabase';
 import { isRunningLow, stockLabel, stockOf, tones, type PantryItem, type Stock } from '@/lib/stock';
 import { formatAmount } from '@/lib/units';
 import { addToList, listEntryFor } from '@/lib/shopping';
@@ -30,7 +35,7 @@ export default function PantryScreen() {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { household } = useSession();
-  const { items, loading, now, refresh } = usePantry();
+  const { items, loading, now, refresh, pausedSince, setPaused } = usePantry();
   const catalog = useCatalog();
   const members = useMembers(household?.id);
   const [query, setQuery] = useState('');
@@ -63,7 +68,33 @@ export default function PantryScreen() {
     setRefreshing(false);
   };
 
-  const today = new Date(now).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
+  const [pausing, setPausing] = useState(false);
+  const togglePause = async () => {
+    const pause = pausedSince === null;
+    if (
+      pause &&
+      !(await confirmDialog({
+        title: 'Pause usage?',
+        message: "Going away? Stock won't go down and Stocky won't remind anyone until you resume. It's paused for the whole family.",
+        confirm: 'Pause',
+      }))
+    )
+      return;
+    setPausing(true);
+    try {
+      await setPaused(pause);
+      if (pause) haptic.select();
+      else feedback.yay();
+    } catch (e) {
+      haptic.error();
+      notify("Couldn't change that", friendlyError(e));
+    } finally {
+      setPausing(false);
+    }
+  };
+
+  // Real date even while paused (the stock clock stands still, the calendar doesn't).
+  const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -87,7 +118,21 @@ export default function PantryScreen() {
               </View>
             ))}
           </View>
-          <Pressable
+          {items.length ? (
+            <PressableScale
+              onPress={togglePause}
+              disabled={pausing}
+              accessibilityRole="button"
+              accessibilityLabel={pausedSince === null ? 'Pause usage' : 'Resume usage'}
+              hitSlop={6}
+              style={[styles.pauseButton, pausedSince !== null && { backgroundColor: Colors.brandTint }, pausing && { opacity: 0.5 }]}>
+              <Svg width={18} height={18} viewBox="0 0 24 24" fill={Colors.brandText} stroke="none">
+                {pausedSince === null ? <Path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <Path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />}
+              </Svg>
+            </PressableScale>
+          ) : null}
+          <PressableScale
+            pressedScale={0.9}
             onPress={() => {
               haptic.tap();
               router.push('/add');
@@ -95,12 +140,24 @@ export default function PantryScreen() {
             accessibilityRole="button"
             accessibilityLabel="Add groceries"
             hitSlop={8}
-            style={({ pressed }) => [styles.addButton, pressed && { transform: [{ scale: 0.92 }] }]}>
+            style={styles.addButton}>
             <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2.8} strokeLinecap="round">
               <Path d="M12 5v14M5 12h14" />
             </Svg>
-          </Pressable>
+          </PressableScale>
         </View>
+
+        {pausedSince !== null ? (
+          <Animated.View entering={Motion.rise} exiting={Motion.exit} layout={Motion.layout} style={styles.paused}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={Type.headline}>Usage paused</Text>
+              <Text style={Type.footnote}>
+                Since {new Date(pausedSince).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}. Stock isn't going down and reminders are off.
+              </Text>
+            </View>
+            <Button title="Resume" onPress={togglePause} loading={pausing} style={styles.resume} />
+          </Animated.View>
+        ) : null}
 
         {loading ? (
           <ActivityIndicator color={Colors.brand} style={{ marginTop: 60 }} />
@@ -209,6 +266,12 @@ export default function PantryScreen() {
   );
 }
 
+// "+ List" → "✓ On list": the confirmation slides up into place and settles, no overshoot.
+const LISTED = new Keyframe({
+  0: { opacity: 0, transform: [{ translateY: 10 }, { scale: 0.9 }] },
+  100: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }], easing: Ease.out },
+}).duration(260);
+
 function ListButton({ row }: { row: Row }) {
   const { Colors } = useTheme();
   const styles = useStyles();
@@ -216,7 +279,7 @@ function ListButton({ row }: { row: Row }) {
   const catalog = useCatalog();
   const listed = list.rows.some((r) => r.pantry_item_id === row.item.id || (row.item.catalog_id && r.catalog_id === row.item.catalog_id));
   return (
-    <Pressable
+    <PressableScale
       disabled={listed}
       onPress={async () => {
         try {
@@ -228,9 +291,12 @@ function ListButton({ row }: { row: Row }) {
       }}
       accessibilityRole="button"
       accessibilityLabel={listed ? `${row.item.name} is on the list` : `Add ${row.item.name} to the list`}
-      style={({ pressed }) => [styles.listButton, listed && { backgroundColor: Colors.plentyTint }, pressed && { opacity: 0.6 }]}>
-      <Text style={[styles.listButtonText, listed && { color: Colors.plenty }]}>{listed ? 'On list' : '+ List'}</Text>
-    </Pressable>
+      style={[styles.listButton, listed && { backgroundColor: Colors.plentyTint }]}>
+      {/* Keyed so "+ List" → "On list" pops in instead of just swapping. */}
+      <Animated.Text key={listed ? 'on' : 'off'} entering={listed ? LISTED : Motion.enter} style={[styles.listButtonText, listed && { color: Colors.plenty }]}>
+        {listed ? '✓ On list' : '+ List'}
+      </Animated.Text>
+    </PressableScale>
   );
 }
 
@@ -290,6 +356,9 @@ const useStyles = makeStyles((Colors, Type) => ({
   date: { ...Type.label, textTransform: 'uppercase', letterSpacing: 0.3 },
   avatars: { flexDirection: 'row', paddingBottom: 6 },
   avatar: { borderRadius: 9, borderWidth: 2, borderColor: Colors.ground },
+  pauseButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  paused: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.brandTint, borderRadius: Radius.card, padding: 14 },
+  resume: { height: 40, paddingHorizontal: 16 },
   addButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.brand, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   countPill: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 7, backgroundColor: '#FFB020', alignItems: 'center', justifyContent: 'center' },

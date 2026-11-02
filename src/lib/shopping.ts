@@ -58,6 +58,13 @@ export async function setDone(row: ShoppingItem, done: boolean): Promise<Shoppin
   return data as ShoppingItem;
 }
 
+/** Change how much (or, for hand-typed items, which unit) to buy. */
+export async function updateEntry(row: ShoppingItem, patch: Partial<Pick<ShoppingItem, 'amount' | 'unit'>>): Promise<ShoppingItem> {
+  const { data, error } = await supabase.from('shopping_items').update(patch).eq('id', row.id).select().single();
+  if (error) throw error;
+  return data as ShoppingItem;
+}
+
 export async function removeFromList(row: ShoppingItem): Promise<void> {
   const { error } = await supabase.from('shopping_items').delete().eq('id', row.id);
   if (error) throw error;
@@ -71,6 +78,8 @@ export async function finishShopping(opts: {
   householdId: string;
   lowAlertDays: number;
   peopleCount: number;
+  /** The pantry's clock (frozen while usage is paused). */
+  now: number;
   bought: ShoppingItem[];
   pantry: PantryItem[];
   catalog: CatalogItem[];
@@ -86,7 +95,7 @@ export async function finishShopping(opts: {
     const row = await addStock({
       householdId: opts.householdId,
       existing,
-      remaining: existing ? stockOf(existing, opts.lowAlertDays).remaining : 0,
+      remaining: existing ? stockOf(existing, opts.lowAlertDays, opts.now).remaining : 0,
       catalog,
       // Untracked items: assume a pack lasts about a week until the home teaches us otherwise.
       custom: catalog ? undefined : { name: entry.name, unit: entry.unit, dailyUse: entry.amount / (7 * users) },

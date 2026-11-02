@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Pressable } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { Duration, Ease } from '@/constants/motion';
 import { makeStyles, useTheme } from '@/providers/theme';
 
 type Props = {
@@ -22,7 +23,7 @@ export function Toggle({ value, onValueChange, accessibilityLabel }: Props) {
   const progress = useSharedValue(value ? 1 : 0);
 
   useEffect(() => {
-    progress.set(withTiming(value ? 1 : 0, { duration: 180 }));
+    progress.set(withTiming(value ? 1 : 0, { duration: Duration.base, easing: Ease.out }));
   }, [value, progress]);
 
   const trackStyle = useAnimatedStyle(() => ({

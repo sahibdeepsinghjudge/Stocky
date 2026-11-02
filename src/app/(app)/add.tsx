@@ -391,7 +391,7 @@ function PastePane({ household, header, onAdded }: PaneProps) {
           existing,
           remaining: existing ? stockOf(existing, household.low_alert_days, now).remaining : 0,
           catalog: line.item ?? undefined,
-          custom: line.item ? undefined : { name: line.name, unit: 'pcs', dailyUse: line.amount / (CUSTOM_DAYS_DEFAULT * users) },
+          custom: line.item ? undefined : { name: line.name, unit: line.unit, dailyUse: line.amount / (CUSTOM_DAYS_DEFAULT * users) },
           amount: line.amount,
           users,
         });
@@ -445,7 +445,7 @@ function PastePane({ household, header, onAdded }: PaneProps) {
                 <ItemIcon emoji={line.item?.emoji ?? null} name={line.name} category={line.item?.category} size={40} />
                 <View style={{ flex: 1 }}>
                   <Text style={Type.headline}>{line.name}</Text>
-                  <Text style={Type.footnote}>{formatAmount(line.amount, line.item?.unit ?? 'pcs', line.item?.count_noun ?? null)}</Text>
+                  <Text style={Type.footnote}>{formatAmount(line.amount, line.unit, line.item?.count_noun ?? null)}</Text>
                 </View>
                 <Text style={[styles.tag, !line.item && styles.tagNew]}>{existing ? 'Restock' : line.item ? 'New' : 'Custom'}</Text>
               </View>

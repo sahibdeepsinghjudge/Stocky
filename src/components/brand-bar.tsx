@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { Mascot } from '@/components/mascot';
+import { Ease, Motion } from '@/constants/motion';
 import { feedback } from '@/lib/feedback';
 import { haptic } from '@/lib/haptics';
 import { useHomeLevel } from '@/lib/home-level';
@@ -85,7 +86,8 @@ function BrandJar() {
 
   const poke = () => {
     feedback.chirp();
-    tilt.set(withSequence(withTiming(-10, { duration: 70 }), withTiming(9, { duration: 90 }), withTiming(-5, { duration: 80 }), withTiming(0, { duration: 90 })));
+    // A curious head-tilt and back, eased both ways (no wobble).
+    tilt.set(withSequence(withTiming(-12, { duration: 140, easing: Ease.out }), withTiming(-12, { duration: 160 }), withTiming(0, { duration: 260, easing: Ease.inOut })));
     const lines = linesFor(level);
     setLine(lines[turn.current++ % lines.length]);
     clearTimeout(hide.current ?? undefined);
@@ -102,7 +104,7 @@ function BrandJar() {
         <Wordmark size={20} />
       </Pressable>
       {line ? (
-        <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(180)} style={styles.bubble} pointerEvents="none" accessibilityLiveRegion="polite">
+        <Animated.View entering={Motion.rise} exiting={Motion.exit} style={styles.bubble} pointerEvents="none" accessibilityLiveRegion="polite">
           <View style={styles.bubbleTail} />
           <Text style={styles.bubbleText}>{line}</Text>
         </Animated.View>

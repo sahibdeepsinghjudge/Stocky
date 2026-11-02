@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { Button } from '@/components/button';
 import { Mascot } from '@/components/mascot';
+import { Motion } from '@/constants/motion';
 import { Radius } from '@/constants/theme';
 import { useCatalog } from '@/lib/catalog';
 import { feedback } from '@/lib/feedback';
@@ -34,10 +36,13 @@ export function PantryPrompts() {
   const { Colors, Type } = useTheme();
   const styles = useStyles();
   const { household } = useSession();
-  const { items, now, upsertLocal, list } = usePantry();
+  const { items, now, pausedSince, upsertLocal, list } = usePantry();
   const catalog = useCatalog();
   const pref = useReminderPref();
-  const nudges = useNudges(items, household?.low_alert_days ?? 2, now);
+  const isListed = (item: (typeof items)[number]) =>
+    list.rows.some((r) => r.pantry_item_id === item.id || (item.catalog_id && r.catalog_id === item.catalog_id));
+  // Already on the shopping list means someone knows it's finished: don't ask. Nor while paused.
+  const nudges = useNudges(items, household?.low_alert_days ?? 2, now).filter(({ item }) => pausedSince === null && !isListed(item));
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
@@ -46,10 +51,9 @@ export function PantryPrompts() {
     setBusy(true);
     try {
       // "Still some left": assume a little (15% of a pack) — that alone tells the learning we use it slower.
-      const { row } = await setLevel(item, finished ? 0 : (item.capacity ?? item.quantity) * 0.15);
+      const { row } = await setLevel(item, finished ? 0 : (item.capacity ?? item.quantity) * 0.15, now);
       upsertLocal(row);
-      const listed = list.rows.some((r) => r.pantry_item_id === item.id || (item.catalog_id && r.catalog_id === item.catalog_id));
-      if (finished && !listed) {
+      if (finished && !isListed(item)) {
         list.upsertLocal(await addToList(item.household_id, listEntryFor(item, catalog.find((c) => c.id === item.catalog_id))));
       }
       if (finished) feedback.sad();
@@ -65,17 +69,20 @@ export function PantryPrompts() {
 
   if (note) {
     return (
-      <Pressable onPress={() => setNote(null)} style={[styles.note, { flexDirection: 'row', alignItems: 'center', gap: 10 }]} accessibilityLiveRegion="polite" accessibilityHint="Tap to dismiss">
-        <Mascot size={34} mood="excited" fill={0.8} noShadow />
-        <Text style={[styles.noteText, { flex: 1 }]}>{note}</Text>
-      </Pressable>
+      <Animated.View key="note" entering={Motion.rise} exiting={Motion.exit}>
+        <Pressable onPress={() => setNote(null)} style={[styles.note, { flexDirection: 'row', alignItems: 'center', gap: 10 }]} accessibilityLiveRegion="polite" accessibilityHint="Tap to dismiss">
+          <Mascot size={34} mood="excited" fill={0.8} noShadow />
+          <Text style={[styles.noteText, { flex: 1 }]}>{note}</Text>
+        </Pressable>
+      </Animated.View>
     );
   }
 
   if (nudges.length) {
     const { item, expectedAt } = nudges[0];
     return (
-      <View style={styles.card}>
+      // Keyed by item so answering one slides the next in.
+      <Animated.View key={item.id} entering={Motion.rise} exiting={Motion.exit} layout={Motion.layout} style={styles.card}>
         <Pressable onPress={() => snoozeNudge(item.id)} hitSlop={10} style={styles.close} accessibilityRole="button" accessibilityLabel="Not now">
           <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={Colors.inkSecondary} strokeWidth={3} strokeLinecap="round">
             <Path d="M6 6l12 12M18 6L6 18" />
@@ -94,7 +101,7 @@ export function PantryPrompts() {
           <Button title="Yes, finished" onPress={() => answer(true)} disabled={busy} style={styles.button} />
           <Button title="Still some left" variant="secondary" onPress={() => answer(false)} disabled={busy} style={styles.button} />
         </View>
-      </View>
+      </Animated.View>
     );
   }
 

@@ -1,0 +1,686 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-02T07:17:48.551270+00:00",
+  "title": "Design System: Stocky",
+  "extensions": {
+    "colorMeta": {
+      "stocky-indigo": {
+        "role": "primary",
+        "displayName": "Stocky Indigo",
+        "canonical": "#5B4FE9",
+        "tonalRamp": [
+          "#080624",
+          "#1F1A5A",
+          "#393296",
+          "#554BD7",
+          "#7575F8",
+          "#9CA3FF",
+          "#C3CBFF",
+          "#E5EBFF"
+        ]
+      },
+      "stocky-indigo-pressed": {
+        "role": "primary",
+        "displayName": "Stocky Indigo Pressed",
+        "canonical": "#4B3FD9",
+        "tonalRamp": [
+          "#070624",
+          "#1D1B5A",
+          "#363297",
+          "#514CD8",
+          "#7177F9",
+          "#99A4FF",
+          "#C1CBFF",
+          "#E4ECFF"
+        ]
+      },
+      "stocky-indigo-text": {
+        "role": "primary",
+        "displayName": "Stocky Indigo Text",
+        "canonical": "#4B3FD9",
+        "tonalRamp": [
+          "#070624",
+          "#1D1B5A",
+          "#363297",
+          "#514CD8",
+          "#7177F9",
+          "#99A4FF",
+          "#C1CBFF",
+          "#E4ECFF"
+        ]
+      },
+      "indigo-mist": {
+        "role": "primary",
+        "displayName": "Indigo Mist",
+        "canonical": "#EEEDFD",
+        "tonalRamp": [
+          "#0B0B0E",
+          "#26262B",
+          "#44444D",
+          "#656471",
+          "#888894",
+          "#ADADB6",
+          "#D0D0D7",
+          "#EEEEF2"
+        ]
+      },
+      "indigo-faded": {
+        "role": "primary",
+        "displayName": "Indigo Faded",
+        "canonical": "#B9B4F4",
+        "tonalRamp": [
+          "#0B0915",
+          "#25233B",
+          "#433F65",
+          "#645E93",
+          "#8682B6",
+          "#ABA9D1",
+          "#CFCEEA",
+          "#EDECFF"
+        ]
+      },
+      "jar-honey": {
+        "role": "secondary",
+        "displayName": "Jar Honey",
+        "canonical": "#FFC93C",
+        "tonalRamp": [
+          "#130900",
+          "#372200",
+          "#5F3E00",
+          "#8B5D00",
+          "#AD8200",
+          "#CAAA5F",
+          "#E5CF9D",
+          "#FBEDCE"
+        ]
+      },
+      "shelf-grey": {
+        "role": "neutral",
+        "displayName": "Shelf Grey",
+        "canonical": "#F2F2F7",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#262628",
+          "#454547",
+          "#666669",
+          "#89898C",
+          "#ADADB0",
+          "#D1D1D3",
+          "#EEEEF0"
+        ]
+      },
+      "card-white": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1C1C1E",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#262627",
+          "#454546",
+          "#666668",
+          "#89898B",
+          "#AEAEAF",
+          "#D1D1D2",
+          "#EEEEEF"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "#6B6B72",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#262629",
+          "#444449",
+          "#65656C",
+          "#88888F",
+          "#ADADB2",
+          "#D0D0D4",
+          "#EEEEF0"
+        ]
+      },
+      "ink-tertiary": {
+        "role": "neutral",
+        "displayName": "Ink Tertiary",
+        "canonical": "#8E8E93",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#262628",
+          "#454548",
+          "#66666A",
+          "#89898D",
+          "#ADADB1",
+          "#D1D1D3",
+          "#EEEEF0"
+        ]
+      },
+      "chevron-grey": {
+        "role": "neutral",
+        "displayName": "Chevron Grey",
+        "canonical": "#C7C7CC",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#262628",
+          "#454548",
+          "#66666A",
+          "#89898D",
+          "#ADADB1",
+          "#D1D1D3",
+          "#EEEEF0"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#E5E5EA",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#262628",
+          "#454547",
+          "#66666A",
+          "#89898C",
+          "#ADADB0",
+          "#D1D1D3",
+          "#EEEEF0"
+        ]
+      },
+      "lavender-border": {
+        "role": "neutral",
+        "displayName": "Lavender Border",
+        "canonical": "#E0DEEF",
+        "tonalRamp": [
+          "#0B0B0E",
+          "#26262C",
+          "#45444D",
+          "#666472",
+          "#898795",
+          "#AEACB7",
+          "#D1D0D7",
+          "#EEEEF2"
+        ]
+      },
+      "field-grey": {
+        "role": "neutral",
+        "displayName": "Field Grey",
+        "canonical": "#E9E9EF",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#262628",
+          "#454548",
+          "#65656A",
+          "#89898D",
+          "#ADADB1",
+          "#D1D1D3",
+          "#EEEEF0"
+        ]
+      },
+      "track-grey": {
+        "role": "neutral",
+        "displayName": "Track Grey",
+        "canonical": "#ECECF1",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#262628",
+          "#454547",
+          "#66666A",
+          "#89898C",
+          "#ADADB0",
+          "#D1D1D3",
+          "#EEEEF0"
+        ]
+      },
+      "plenty-green": {
+        "role": "tertiary",
+        "displayName": "Plenty Green",
+        "canonical": "#15803D",
+        "tonalRamp": [
+          "#010F04",
+          "#062F13",
+          "#105327",
+          "#1C793C",
+          "#4F9D62",
+          "#86BE91",
+          "#B6DDBD",
+          "#DEF6E2"
+        ]
+      },
+      "plenty-tint": {
+        "role": "tertiary",
+        "displayName": "Plenty Tint",
+        "canonical": "#E6F6EC",
+        "tonalRamp": [
+          "#090C0A",
+          "#222824",
+          "#3E4842",
+          "#5D6A62",
+          "#808D85",
+          "#A7B1AB",
+          "#CCD3CF",
+          "#EBF0ED"
+        ]
+      },
+      "soon-amber": {
+        "role": "tertiary",
+        "displayName": "Soon Amber",
+        "canonical": "#A15C00",
+        "tonalRamp": [
+          "#150800",
+          "#3B1E01",
+          "#653802",
+          "#935404",
+          "#B67A40",
+          "#D2A37A",
+          "#ECCAAD",
+          "#FFEAD8"
+        ]
+      },
+      "soon-tint": {
+        "role": "tertiary",
+        "displayName": "Soon Tint",
+        "canonical": "#FFF1D6",
+        "tonalRamp": [
+          "#0D0B07",
+          "#2B261C",
+          "#4C4434",
+          "#70654F",
+          "#938873",
+          "#B5AD9D",
+          "#D6D0C5",
+          "#F2EEE7"
+        ]
+      },
+      "low-red": {
+        "role": "tertiary",
+        "displayName": "Low Red",
+        "canonical": "#D93036",
+        "tonalRamp": [
+          "#1D0102",
+          "#4C060A",
+          "#811118",
+          "#BA1E27",
+          "#DF5451",
+          "#F58B84",
+          "#FFBBB4",
+          "#FFE1DC"
+        ]
+      },
+      "low-tint": {
+        "role": "tertiary",
+        "displayName": "Low Tint",
+        "canonical": "#FDECEC",
+        "tonalRamp": [
+          "#0D0A0A",
+          "#2B2525",
+          "#4C4242",
+          "#706262",
+          "#938686",
+          "#B5ABAB",
+          "#D6CFCF",
+          "#F2EDED"
+        ]
+      },
+      "suggest-cream": {
+        "role": "tertiary",
+        "displayName": "Suggest Cream",
+        "canonical": "#FFF6E5",
+        "tonalRamp": [
+          "#0C0B08",
+          "#292620",
+          "#49443B",
+          "#6C6558",
+          "#8F887B",
+          "#B3ADA3",
+          "#D4D0C9",
+          "#F1EEEA"
+        ]
+      },
+      "suggest-brown": {
+        "role": "tertiary",
+        "displayName": "Suggest Brown",
+        "canonical": "#8A4E00",
+        "tonalRamp": [
+          "#140801",
+          "#392006",
+          "#623A10",
+          "#8F571C",
+          "#B27C4A",
+          "#CFA580",
+          "#E9CBB1",
+          "#FEEBDA"
+        ]
+      },
+      "meter-plenty": {
+        "role": "tertiary",
+        "displayName": "Meter Plenty",
+        "canonical": "#34C759",
+        "tonalRamp": [
+          "#001101",
+          "#003204",
+          "#00570D",
+          "#007F17",
+          "#2BA348",
+          "#75C380",
+          "#ACE1B1",
+          "#D8F9DB"
+        ]
+      },
+      "meter-soon": {
+        "role": "tertiary",
+        "displayName": "Meter Soon",
+        "canonical": "#FFB020",
+        "tonalRamp": [
+          "#160700",
+          "#3C1E00",
+          "#683800",
+          "#975400",
+          "#BA7A00",
+          "#D5A45E",
+          "#EDCB9C",
+          "#FFEBCE"
+        ]
+      },
+      "meter-low": {
+        "role": "tertiary",
+        "displayName": "Meter Low",
+        "canonical": "#F2555A",
+        "tonalRamp": [
+          "#1C0203",
+          "#4B0A0F",
+          "#7E1820",
+          "#B62733",
+          "#DB585A",
+          "#F28D8A",
+          "#FFBCB8",
+          "#FFE1DF"
+        ]
+      },
+      "night-indigo": {
+        "role": "primary",
+        "displayName": "Night Indigo",
+        "canonical": "#7468FF",
+        "tonalRamp": [
+          "#080623",
+          "#211A58",
+          "#3C3293",
+          "#5A4BD3",
+          "#7A75F4",
+          "#A0A2FF",
+          "#C6CAFF",
+          "#E7EBFF"
+        ]
+      },
+      "night-indigo-text": {
+        "role": "primary",
+        "displayName": "Night Indigo Text",
+        "canonical": "#A8A1FF",
+        "tonalRamp": [
+          "#0A081A",
+          "#242045",
+          "#423B75",
+          "#6259A9",
+          "#847ECB",
+          "#A9A6E2",
+          "#CDCCF6",
+          "#ECECFF"
+        ]
+      },
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "night-card": {
+        "role": "neutral",
+        "displayName": "Night Card",
+        "canonical": "#1C1C1E",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#262627",
+          "#454546",
+          "#666668",
+          "#89898B",
+          "#AEAEAF",
+          "#D1D1D2",
+          "#EEEEEF"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "One screen title per screen."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section titles, prompt questions, sheet titles."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Item names, card headings, button labels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Inputs and reading text."
+      },
+      "callout": {
+        "displayName": "Callout",
+        "purpose": "Supporting sentences and empty states."
+      },
+      "footnote": {
+        "displayName": "Footnote",
+        "purpose": "Metadata and hints."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels; uppercase list-section labels."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "The lowercase 'stocky' beside the jar."
+      }
+    },
+    "shadows": [
+      {
+        "name": "jar-tile-lift",
+        "value": "0 [5% of size]px [14% of size]px rgba(30,27,75,0.2)",
+        "purpose": "Indigo tile behind the mascot; alpha 0.5 in dark."
+      },
+      {
+        "name": "hero-lift",
+        "value": "0 8px 22px rgba(30,27,75,0.22)",
+        "purpose": "Large brand moments on the welcome screen."
+      },
+      {
+        "name": "thumb",
+        "value": "0 2px 4px rgba(0,0,0,0.18)",
+        "purpose": "Switch thumb."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Arrivals: quick start, gentle settle."
+      },
+      {
+        "name": "ease-in",
+        "value": "cubic-bezier(0.4, 0, 1, 1)",
+        "purpose": "Departures."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "There-and-back moves (jar tilt)."
+      },
+      {
+        "name": "press",
+        "value": "90ms",
+        "purpose": "Touch-down dip."
+      },
+      {
+        "name": "release",
+        "value": "220ms",
+        "purpose": "Ease back after press."
+      },
+      {
+        "name": "base",
+        "value": "200ms",
+        "purpose": "Routine state changes."
+      },
+      {
+        "name": "move",
+        "value": "280ms",
+        "purpose": "Layout moves."
+      },
+      {
+        "name": "exit",
+        "value": "160ms",
+        "purpose": "Exits, faster than entrances."
+      },
+      {
+        "name": "jar-fill",
+        "value": "700ms",
+        "purpose": "Jar contents rising or draining."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single main action on a screen; full-width in footers.",
+      "html": "<button class=\"ds-btn-primary\">Done shopping · restock 3</button>",
+      "css": ".ds-btn-primary { font-family: system-ui, Roboto, sans-serif; height: 56px; padding: 0 20px; border: none; border-radius: 18px; background: #5B4FE9; color: #FFFFFF; font-size: 17px; font-weight: 600; transition: transform 220ms cubic-bezier(0.16,1,0.3,1), background 200ms; } .ds-btn-primary:hover { background: #4B3FD9; } .ds-btn-primary:active { transform: scale(0.97); transition-duration: 90ms; } .ds-btn-primary:focus-visible { outline: 2px solid #5B4FE9; outline-offset: 3px; } .ds-btn-primary:disabled { background: #B9B4F4; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The alternative choice beside a primary, e.g. 'Still some left'.",
+      "html": "<button class=\"ds-btn-secondary\">Still some left</button>",
+      "css": ".ds-btn-secondary { font-family: system-ui, Roboto, sans-serif; height: 56px; padding: 0 20px; border: 1px solid #E0DEEF; border-radius: 18px; background: #FFFFFF; color: #4B3FD9; font-size: 17px; font-weight: 600; transition: transform 220ms cubic-bezier(0.16,1,0.3,1), background 200ms; } .ds-btn-secondary:hover { background: #EEEDFD; } .ds-btn-secondary:active { transform: scale(0.97); transition-duration: 90ms; } .ds-btn-secondary:focus-visible { outline: 2px solid #5B4FE9; outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Form field with a label above; indigo ring on focus.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Home name</span><input class=\"ds-field-input\" placeholder=\"e.g. Sharma family\"></label>",
+      "css": ".ds-field { font-family: system-ui, Roboto, sans-serif; display: flex; flex-direction: column; gap: 8px; background: #F2F2F7; padding: 16px; } .ds-field-label { font-size: 13px; font-weight: 600; color: #6B6B72; } .ds-field-input { height: 54px; padding: 0 16px; border-radius: 14px; border: 2px solid transparent; background: #FFFFFF; color: #1C1C1E; font-size: 17px; font-weight: 500; outline: none; transition: border-color 200ms; } .ds-field-input::placeholder { color: #8E8E93; } .ds-field-input:hover { border-color: #E0DEEF; } .ds-field-input:focus-visible { border-color: #5B4FE9; caret-color: #5B4FE9; }"
+    },
+    {
+      "name": "Action Chip",
+      "kind": "chip",
+      "refersTo": "chip-action",
+      "description": "One-tap suggestion or quick add.",
+      "html": "<button class=\"ds-chip\"><span>🧀</span>Paneer<span class=\"ds-chip-hint\">200 g</span></button>",
+      "css": ".ds-chip { font-family: system-ui, Roboto, sans-serif; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: none; border-radius: 999px; background: #EEEDFD; color: #4B3FD9; font-size: 15px; font-weight: 600; transition: transform 220ms cubic-bezier(0.16,1,0.3,1); } .ds-chip-hint { font-size: 13px; font-weight: 400; color: #6B6B72; } .ds-chip:hover { background: #E2E0FC; } .ds-chip:active { transform: scale(0.94); transition-duration: 90ms; } .ds-chip:focus-visible { outline: 2px solid #5B4FE9; outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Pantry category filter; selected flips to ink.",
+      "html": "<div class=\"ds-filters\"><button class=\"ds-filter ds-filter-on\">All</button><button class=\"ds-filter\">Dairy</button><button class=\"ds-filter\">Veggies</button></div>",
+      "css": ".ds-filters { font-family: system-ui, Roboto, sans-serif; display: flex; gap: 8px; background: #F2F2F7; padding: 12px; } .ds-filter { height: 34px; padding: 0 16px; border: none; border-radius: 999px; background: #FFFFFF; color: #1C1C1E; font-size: 15px; font-weight: 500; transition: background 200ms, color 200ms; } .ds-filter:hover { background: #EEEDFD; } .ds-filter:focus-visible { outline: 2px solid #5B4FE9; outline-offset: 2px; } .ds-filter-on, .ds-filter-on:hover { background: #1C1C1E; color: #F2F2F7; font-weight: 600; }"
+    },
+    {
+      "name": "Stock Row Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White card of pantry rows with name, days left in status colour and a stock meter.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-row\"><div class=\"ds-icon\">🥛</div><div class=\"ds-main\"><div class=\"ds-top\"><b>Milk</b><span class=\"ds-days ds-soon\">2 days</span></div><div class=\"ds-bottom\"><span>800 ml left · 3 people</span><div class=\"ds-track\"><div class=\"ds-fill\" style=\"width:35%;background:#FFB020\"></div></div></div></div></div><div class=\"ds-row ds-div\"><div class=\"ds-icon ds-staples\">🌾</div><div class=\"ds-main\"><div class=\"ds-top\"><b>Atta</b><span class=\"ds-days ds-plenty\">18 days</span></div><div class=\"ds-bottom\"><span>4 kg left · 3 people</span><div class=\"ds-track\"><div class=\"ds-fill\" style=\"width:80%;background:#34C759\"></div></div></div></div></div></div>",
+      "css": ".ds-card { font-family: system-ui, Roboto, sans-serif; background: #FFFFFF; border-radius: 22px; padding: 0 16px; max-width: 360px; } .ds-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; } .ds-div { border-top: 1px solid #E5E5EA; } .ds-icon { width: 44px; height: 44px; border-radius: 12px; background: #EEF4FF; display: grid; place-items: center; font-size: 22px; } .ds-staples { background: #FFF4DE; } .ds-main { flex: 1; display: flex; flex-direction: column; gap: 6px; } .ds-top { display: flex; justify-content: space-between; font-size: 17px; color: #1C1C1E; } .ds-days { font-size: 15px; font-weight: 700; } .ds-soon { color: #A15C00; } .ds-plenty { color: #15803D; } .ds-bottom { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #6B6B72; } .ds-track { flex: 1; height: 6px; border-radius: 3px; background: #ECECF1; overflow: hidden; } .ds-fill { height: 6px; border-radius: 3px; transition: width 450ms cubic-bezier(0.16,1,0.3,1); } .ds-row:hover { opacity: 0.85; }"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Three custom tabs; active in Stocky Indigo with a count badge on the list.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab ds-tab-on\" href=\"#\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"7.5\" y=\"2.5\" width=\"9\" height=\"3\" rx=\"1\" fill=\"currentColor\"/><rect x=\"5\" y=\"5.5\" width=\"14\" height=\"16\" rx=\"4\"/><path d=\"M5 13c3-1.5 5 1.5 7 0s4-1.5 7 0v4.5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z\" fill=\"currentColor\" fill-opacity=\"0.25\"/></svg>Pantry</a><a class=\"ds-tab\" href=\"#\"><span class=\"ds-badge\">3</span><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 6h10M10 12h10M10 18h10\"/><path d=\"M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5\"/></svg>Shopping List</a><a class=\"ds-tab\" href=\"#\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.8l1.6 2.1 2.6-.5.9 2.5 2.5.9-.5 2.6 2.1 1.6-2.1 1.6.5 2.6-2.5.9-.9 2.5-2.6-.5L12 21.2l-1.6-2.1-2.6.5-.9-2.5-2.5-.9.5-2.6L2.8 12l2.1-1.6-.5-2.6 2.5-.9.9-2.5 2.6.5z\"/></svg>Settings</a></nav>",
+      "css": ".ds-tabs { font-family: system-ui, Roboto, sans-serif; display: flex; background: #FFFFFF; border-top: 1px solid #E5E5EA; padding: 6px 0 10px; max-width: 390px; } .ds-tab { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; color: #8E8E93; font-size: 11px; font-weight: 600; text-decoration: none; transition: color 200ms; } .ds-tab:hover { color: #6B6B72; } .ds-tab:focus-visible { outline: 2px solid #5B4FE9; outline-offset: 2px; border-radius: 8px; } .ds-tab-on, .ds-tab-on:hover { color: #5B4FE9; } .ds-badge { position: absolute; top: -2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #F2555A; color: #FFFFFF; font-size: 11px; font-weight: 700; display: grid; place-items: center; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Friendly Jar",
+    "overview": "Every screen takes after the mascot. Stocky's jar is round-shouldered, white with an indigo tile and a honey lid, and the level of its contents tells you at a glance how stocked the home is. The interface works the same way: soft, rounded shapes; one confident indigo; warm honey kept for the brand mark; and stock level shown as fill (meters, the jar, coloured status words) rather than as numbers you have to read.\n\nThe system is calm underneath and cheerful on top. White cards sit on a cool shelf-grey ground with no shadows. Headings use a rounded heavy face (Nunito Black / SF Pro Rounded) that echoes the jar's curves, while everything you read and tap uses the plain system sans for speed. Colour carries meaning: indigo is \"you can act here\", and green, amber and red only ever describe stock. Personality comes from the jar, the item icons, small sounds and haptics, and motion that moves things where they belong. It never comes from decoration.\n\nDensity is relaxed, phone-first and portrait only, with large touch targets for one-handed use in a kitchen or shop aisle. Light and dark are both first-class. Dark follows the system with elevated greys and a lifted indigo.",
+    "keyCharacteristics": [
+      "Rounded heavy display type over a plain system body.",
+      "One action colour (Stocky Indigo); status colours reserved for stock.",
+      "Flat white cards on shelf-grey; depth from tone, not shadow.",
+      "Generous radii that grow with the size of the object (14 → 18 → 22 → 28).",
+      "Stock shown as fill: meters, the jar, coloured status words.",
+      "Playful motion through what moves, never through bounce."
+    ],
+    "rules": [
+      {
+        "name": "The Status Is Sacred Rule",
+        "body": "Green, amber and red describe stock level only. Never use them for branding, decoration or a primary action.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Voice Rule",
+        "body": "Stocky Indigo is the only colour that says \"tap me\". Secondary actions are indigo text on white or on Indigo Mist, never a second accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Honey Stays On The Jar Rule",
+        "body": "Jar Honey belongs to the mascot and logo. It never fills a button, banner or background.",
+        "section": "colors"
+      },
+      {
+        "name": "The Round Heads, Plain Hands Rule",
+        "body": "The rounded face is for titles and the wordmark only. Anything you read in a list or tap stays in the system sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tone Not Shadow Rule",
+        "body": "Cards never cast shadows. If something needs to stand out, give it a tint (Indigo Mist, a status tint), not elevation.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do put screens on Shelf Grey with Card White groups, and divide rows with hairlines.",
+      "Do use Stocky Indigo for the single primary action on a screen and Indigo Mist for secondary, tappable fills.",
+      "Do show stock as fill and status colour (meter, jar, \"~2 days left\" in amber) rather than as a bare number.",
+      "Do use the rounded display face only for screen titles, section titles and the wordmark.",
+      "Do design every colour for both light and dark using the paired tokens.",
+      "Do animate with eased timing (fast start, gentle settle; exits quicker than entrances), and let the system \"remove animations\" setting switch it off."
+    ],
+    "donts": [
+      "Don't use green, amber or red for anything except stock status and errors.",
+      "Don't fill buttons, banners or backgrounds with Jar Honey.",
+      "Don't add shadows to cards or list groups.",
+      "Don't use springs, bounce or overshoot in motion (a user decision).",
+      "Don't put more than one blinking, animated jar on a screen.",
+      "Don't use square corners: the smallest radius on a surface is 12px, and controls are fully round."
+    ]
+  }
+}

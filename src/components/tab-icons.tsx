@@ -1,4 +1,8 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+
+import { Ease } from '@/constants/motion';
 
 // Stocky's own tab icons (from the design), so the bar looks the same on iOS and Android.
 // Selected icons get a soft fill in the brand tint.
@@ -31,4 +35,22 @@ export function SettingsIcon({ color, focused, size = 26 }: IconProps) {
       <Circle cx={12} cy={12} r={3} />
     </Svg>
   );
+}
+
+/** Wraps a tab icon: when its tab becomes selected it presses in and eases back up. */
+export function TabIconMotion({ focused, children }: { focused: boolean; children: ReactNode }) {
+  const scale = useSharedValue(1);
+  const lift = useSharedValue(0);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (!focused) return;
+    scale.set(withSequence(withTiming(0.84, { duration: 80, easing: Ease.out }), withTiming(1, { duration: 260, easing: Ease.out })));
+    lift.set(withSequence(withTiming(2, { duration: 80, easing: Ease.out }), withTiming(0, { duration: 260, easing: Ease.out })));
+  }, [focused, scale, lift]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: lift.value }, { scale: scale.value }] }));
+  return <Animated.View style={style}>{children}</Animated.View>;
 }

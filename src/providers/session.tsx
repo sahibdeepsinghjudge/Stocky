@@ -22,6 +22,8 @@ export type Household = {
   /** When paid access ends; null = lifetime (or never unlocked). */
   unlocked_until: string | null;
   unlocked_by: string | null;
+  /** Set while usage is paused (away from home): stock doesn't go down. */
+  paused_at: string | null;
 };
 
 type Account = {
@@ -54,7 +56,7 @@ async function fetchAccount(userId: string): Promise<Account> {
     supabase.from('profiles').select('id, display_name, onboarded_at, mascot').eq('id', userId).single(),
     supabase
       .from('household_members')
-      .select('role, households(id, name, people_count, invite_code, owner_id, low_alert_days, unlocked_at, unlocked_until, unlocked_by)')
+      .select('role, households(id, name, people_count, invite_code, owner_id, low_alert_days, unlocked_at, unlocked_until, unlocked_by, paused_at)')
       .eq('user_id', userId)
       .maybeSingle(),
   ]);

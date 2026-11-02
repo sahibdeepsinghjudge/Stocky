@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, Text, type ViewStyle } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { Duration, Ease } from '@/constants/motion';
 import { Radius } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 import { makeStyles, useTheme } from '@/providers/theme';
@@ -31,10 +32,10 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       disabled={inactive}
       onPressIn={() => {
-        scale.set(withTiming(0.97, { duration: 90, easing: Easing.out(Easing.quad) }));
+        scale.set(withTiming(0.97, { duration: Duration.press, easing: Ease.out }));
       }}
       onPressOut={() => {
-        scale.set(withTiming(1, { duration: 140, easing: Easing.out(Easing.quad) }));
+        scale.set(withTiming(1, { duration: Duration.release, easing: Ease.out }));
       }}
       onPress={() => {
         haptic.tap();

@@ -27,7 +27,7 @@ export default function AppLayout() {
   if (!household) return null;
 
   return (
-    <PantryProvider householdId={household.id}>
+    <PantryProvider householdId={household.id} pausedAt={household.paused_at}>
       <Reminders lowAlertDays={household.low_alert_days} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.ground } }}>
         <Stack.Screen name="(tabs)" />
@@ -42,10 +42,13 @@ export default function AppLayout() {
   );
 }
 
+const NO_ITEMS: ReturnType<typeof usePantry>['items'] = [];
+
 /** Schedules this phone's reminders and routes taps on them. Renders nothing. */
 function Reminders({ lowAlertDays }: { lowAlertDays: number }) {
-  const { items } = usePantry();
-  useReminderSync(items, lowAlertDays);
+  const { items, pausedSince } = usePantry();
+  // Paused: nothing runs out, so nothing to remind about (an empty plan clears scheduled ones).
+  useReminderSync(pausedSince === null ? items : NO_ITEMS, lowAlertDays);
   useReminderTaps(useCallback((route: string) => router.push(route as Href), []));
   return null;
 }

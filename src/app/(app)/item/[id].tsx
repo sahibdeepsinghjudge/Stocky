@@ -71,7 +71,7 @@ function ItemDetail({ item, now }: { item: PantryItem; now: number }) {
     clearTimeout(saveTimer.current ?? undefined);
     saveTimer.current = setTimeout(async () => {
       try {
-        upsertLocal(await updateUsage(item, stockOf(item, lowAlert).remaining, patch));
+        upsertLocal(await updateUsage(item, stockOf(item, lowAlert, now).remaining, patch));
       } catch (e) {
         setError(friendlyError(e));
       }
@@ -82,7 +82,7 @@ function ItemDetail({ item, now }: { item: PantryItem; now: number }) {
     setBusy(true);
     setError(null);
     try {
-      const { row, before, observed } = await setLevel(item, remaining);
+      const { row, before, observed } = await setLevel(item, remaining, now);
       upsertLocal(row);
       setDaily(row.daily_use);
       if (remaining <= 0) feedback.sad();

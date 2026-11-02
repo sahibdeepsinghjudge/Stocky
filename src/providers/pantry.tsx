@@ -1,17 +1,26 @@
-import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
+import { createContext, use, useCallback, useEffect, useState, type PropsWithChildren } from 'react';
 import { AppState } from 'react-native';
 
 import { setHomeLevel } from '@/lib/home-level';
 import { useLiveRows } from '@/lib/live-rows';
 import type { ShoppingItem } from '@/lib/shopping';
 import { isRunningLow, stockOf, type PantryItem } from '@/lib/stock';
+import { supabase } from '@/lib/supabase';
+import { useSession } from '@/providers/session';
 
 type PantryState = {
   items: PantryItem[];
   /** True only on first load with nothing cached. */
   loading: boolean;
-  /** Ticks on foreground / every 30 min so estimates stay current. */
+  /**
+   * The pantry's clock for estimates: ticks on foreground / every 30 min, and stands still
+   * at the moment usage was paused. Use it for every stockOf().
+   */
   now: number;
+  /** When usage was paused (away from home), or null while running. */
+  pausedSince: number | null;
+  /** Pause or resume usage for the whole home. */
+  setPaused: (paused: boolean) => Promise<void>;
   refresh: () => Promise<void>;
   /** Show a row we just saved right away, before the realtime echo arrives. */
   upsertLocal: (row: PantryItem) => void;
@@ -23,10 +32,13 @@ type PantryState = {
 const PantryContext = createContext<PantryState | null>(null);
 
 /** The home's pantry and shopping list, cached on the device and kept live. */
-export function PantryProvider({ householdId, children }: PropsWithChildren<{ householdId: string }>) {
+export function PantryProvider({ householdId, pausedAt, children }: PropsWithChildren<{ householdId: string; pausedAt: string | null }>) {
   const pantry = useLiveRows<PantryItem>('pantry_items', householdId);
   const list = useLiveRows<ShoppingItem>('shopping_items', householdId);
-  const [now, setNow] = useState(() => Date.now());
+  const { refresh: refreshAccount } = useSession();
+  const [wallClock, setNow] = useState(() => Date.now());
+  const pausedSince = pausedAt ? new Date(pausedAt).getTime() : null;
+  const now = pausedSince === null ? wallClock : Math.min(wallClock, pausedSince);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
@@ -47,12 +59,27 @@ export function PantryProvider({ householdId, children }: PropsWithChildren<{ ho
     return () => setHomeLevel(null);
   }, [pantry.rows, now]);
 
+  const refreshPantry = pantry.refresh;
+  const setPaused = useCallback(
+    async (paused: boolean) => {
+      const { error } = await supabase.rpc('set_usage_paused', { paused });
+      if (error) throw error;
+      // Resuming moved every item's clock on the server: load those before the home un-freezes.
+      await refreshPantry();
+      await refreshAccount();
+      setNow(Date.now());
+    },
+    [refreshPantry, refreshAccount],
+  );
+
   return (
     <PantryContext
       value={{
         items: pantry.rows,
         loading: pantry.loading,
         now,
+        pausedSince,
+        setPaused,
         refresh: pantry.refresh,
         upsertLocal: pantry.upsertLocal,
         removeLocal: pantry.removeLocal,

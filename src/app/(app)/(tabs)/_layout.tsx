@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
-import { ListIcon, PantryIcon, SettingsIcon } from '@/components/tab-icons';
+import { ListIcon, PantryIcon, SettingsIcon, TabIconMotion } from '@/components/tab-icons';
 import { haptic } from '@/lib/haptics';
 import { usePantry } from '@/providers/pantry';
 import { makeStyles, useTheme } from '@/providers/theme';
@@ -24,12 +24,24 @@ export default function TabsLayout() {
         tabBarBadgeStyle: styles.badge,
         sceneStyle: { backgroundColor: Colors.ground },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Pantry', tabBarIcon: ({ color, focused }) => <PantryIcon color={String(color)} focused={focused} /> }} />
+      <Tabs.Screen name="index" options={{ title: 'Pantry', tabBarIcon: ({ color, focused }) => (
+            <TabIconMotion focused={focused}>
+              <PantryIcon color={String(color)} focused={focused} />
+            </TabIconMotion>
+          ) }} />
       <Tabs.Screen
         name="list"
-        options={{ title: 'Shopping List', tabBarIcon: ({ color, focused }) => <ListIcon color={String(color)} focused={focused} />, tabBarBadge: toBuy || undefined }}
+        options={{ title: 'Shopping List', tabBarIcon: ({ color, focused }) => (
+            <TabIconMotion focused={focused}>
+              <ListIcon color={String(color)} focused={focused} />
+            </TabIconMotion>
+          ), tabBarBadge: toBuy || undefined }}
       />
-      <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: ({ color, focused }) => <SettingsIcon color={String(color)} focused={focused} /> }} />
+      <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: ({ color, focused }) => (
+            <TabIconMotion focused={focused}>
+              <SettingsIcon color={String(color)} focused={focused} />
+            </TabIconMotion>
+          ) }} />
     </Tabs>
   );
 }

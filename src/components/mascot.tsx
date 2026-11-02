@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { View, type ViewStyle } from 'react-native';
 import Animated, {
+  useAnimatedProps,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -10,7 +11,16 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
+import { Ease } from '@/constants/motion';
 import { useTheme } from '@/providers/theme';
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+/** Jar contents: a wavy surface at y = level (94 empty, 50 full) down to the rounded base. */
+function contentsPath(level: number) {
+  'worklet';
+  return `M27 ${level} Q43 ${level - 7} 60 ${level} T93 ${level} V82 A20 20 0 0 1 73 102 H47 A20 20 0 0 1 27 82 Z`;
+}
 
 
 export type MascotMood = 'happy' | 'excited' | 'thinking' | 'sad';
@@ -80,8 +90,14 @@ export function Mascot({ size = 120, mood = 'happy', fill = 0.45, tile = false, 
 
   const eyeStyle = useAnimatedStyle(() => ({ transform: [{ scaleY: blink.value }] }));
 
-  // Contents surface between y=94 (empty) and y=50 (full).
+  // Contents surface between y=94 (empty) and y=50 (full). When the home restocks or runs
+  // down, the jar visibly fills or drains instead of jumping: the brand idea, in motion.
   const level = 94 - Math.max(0, Math.min(1, fill)) * 44;
+  const surface = useSharedValue(level);
+  useEffect(() => {
+    surface.set(withTiming(level, { duration: 700, easing: Ease.out }));
+  }, [level, surface]);
+  const contentsProps = useAnimatedProps(() => ({ d: contentsPath(surface.value) }));
   const eyesY = mood === 'thinking' ? 51 : 54;
 
   return (
@@ -107,10 +123,7 @@ export function Mascot({ size = 120, mood = 'happy', fill = 0.45, tile = false, 
           <Rect x={35} y={30} width={50} height={5} rx={2} fill={v.band} />
           <Rect x={39} y={34} width={42} height={7} rx={3} fill="#E4E1FF" />
           <Rect x={27} y={39} width={66} height={63} rx={20} fill="#FFFFFF" stroke={tile ? 'none' : '#CFCBF2'} strokeWidth={tile ? 0 : 2.5} />
-          <Path
-            d={`M27 ${level} Q43 ${level - 7} 60 ${level} T93 ${level} V82 A20 20 0 0 1 73 102 H47 A20 20 0 0 1 27 82 Z`}
-            fill={v.fill}
-          />
+          <AnimatedPath animatedProps={contentsProps} d={contentsPath(level)} fill={v.fill} />
           <Rect x={34} y={47} width={5} height={20} rx={2.5} fill="#E9E7FF" />
           <Circle cx={44} cy={63} r={3.6} fill="#FFB8C6" />
           <Circle cx={76} cy={63} r={3.6} fill="#FFB8C6" />
