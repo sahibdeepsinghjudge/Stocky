@@ -69,7 +69,7 @@ export function PantryPrompts() {
 
   if (note) {
     return (
-      <Animated.View key="note" entering={Motion.rise} exiting={Motion.exit}>
+      <Animated.View key="note" entering={Motion.enter}>
         <Pressable onPress={() => setNote(null)} style={[styles.note, { flexDirection: 'row', alignItems: 'center', gap: 10 }]} accessibilityLiveRegion="polite" accessibilityHint="Tap to dismiss">
           <Mascot size={34} mood="excited" fill={0.8} noShadow />
           <Text style={[styles.noteText, { flex: 1 }]}>{note}</Text>
@@ -81,8 +81,8 @@ export function PantryPrompts() {
   if (nudges.length) {
     const { item, expectedAt } = nudges[0];
     return (
-      // Keyed by item so answering one slides the next in.
-      <Animated.View key={item.id} entering={Motion.rise} exiting={Motion.exit} layout={Motion.layout} style={styles.card}>
+      // Keyed by item so answering one fades the next in. Fade in only (see the paused banner on Pantry).
+      <Animated.View key={item.id} entering={Motion.enter} style={styles.card}>
         <Pressable onPress={() => snoozeNudge(item.id)} hitSlop={10} style={styles.close} accessibilityRole="button" accessibilityLabel="Not now">
           <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={Colors.inkSecondary} strokeWidth={3} strokeLinecap="round">
             <Path d="M6 6l12 12M18 6L6 18" />

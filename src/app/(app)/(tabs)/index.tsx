@@ -151,7 +151,9 @@ export default function PantryScreen() {
         </View>
 
         {pausedSince !== null ? (
-          <Animated.View entering={Motion.rise} exiting={Motion.exit} layout={Motion.layout} style={styles.paused}>
+          // Fade in only: an exit or layout animation here leaves a floating copy over the blocks below
+          // while they reflow (they aren't animated), which showed as the banner overlapping them.
+          <Animated.View entering={Motion.enter} style={styles.paused}>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={Type.headline}>Usage paused</Text>
               <Text style={Type.footnote}>
