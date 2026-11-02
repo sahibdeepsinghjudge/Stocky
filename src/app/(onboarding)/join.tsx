@@ -12,7 +12,6 @@ import { cleanInviteCode, formatInviteCode } from '@/lib/invite';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { useSession } from '@/providers/session';
 import { makeStyles, useTheme } from '@/providers/theme';
-import { planOf } from '@/lib/purchases';
 
 export default function JoinHomeScreen() {
   const { household, role } = useSession();
@@ -38,7 +37,7 @@ function JoinHomeForm() {
     if (!complete) return;
     setJoining(true);
     setError(null);
-    const { data: joined, error: rpcError } = await supabase.rpc('join_household', { p_code: code });
+    const { error: rpcError } = await supabase.rpc('join_household', { p_code: code });
     if (rpcError) {
       setJoining(false);
       haptic.error();
@@ -47,8 +46,8 @@ function JoinHomeForm() {
       return;
     }
     haptic.success();
-    // Homes someone already unlocked skip the paywall. Navigate before refreshing (see create).
-    router.replace(planOf(joined).unlocked ? '/ready' : '/plan');
+    // People joining never see prices: whoever runs the home decides on a plan. Navigate before refreshing (see create).
+    router.replace('/ready');
     await refresh();
   };
 

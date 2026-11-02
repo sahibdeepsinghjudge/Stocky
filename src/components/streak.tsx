@@ -5,6 +5,7 @@ import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Mascot } from '@/components/mascot';
+import { PressableScale } from '@/components/pressable-scale';
 import { feedback } from '@/lib/feedback';
 import { clearCelebration, useStreak } from '@/lib/streak';
 import { makeStyles, useTheme } from '@/providers/theme';
@@ -14,7 +15,8 @@ export function StreakPill() {
   const styles = useStyles();
   const { current, activeToday } = useStreak();
   return (
-    <Pressable
+    <PressableScale
+      pressedScale={0.9}
       onPress={() => {
         feedback.chirp();
         router.push('/streak');
@@ -22,10 +24,10 @@ export function StreakPill() {
       hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel={`${current}-day streak${activeToday ? '' : ', update something today to keep it'}`}
-      style={({ pressed }) => [styles.pill, !activeToday && styles.pillAtRisk, pressed && { opacity: 0.7 }]}>
+      style={[styles.pill, !activeToday && styles.pillAtRisk]}>
       <Text style={[styles.flame, !activeToday && { opacity: 0.45 }]}>🔥</Text>
       <Text style={[styles.count, !activeToday && styles.countAtRisk]}>{current}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

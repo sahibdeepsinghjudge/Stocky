@@ -92,6 +92,18 @@ export async function setLevel(item: PantryItem, actualRemaining: number, now = 
   return { row: data as PantryItem, before: item.daily_use, observed };
 }
 
+/** Undo a level change: put the stock and learning back exactly as they were. */
+export async function restoreItem(prev: PantryItem): Promise<PantryItem> {
+  const { data, error } = await supabase
+    .from('pantry_items')
+    .update({ quantity: prev.quantity, stocked_at: prev.stocked_at, daily_use: prev.daily_use, learned_count: prev.learned_count })
+    .eq('id', prev.id)
+    .select()
+    .single();
+  if (error) throw error;
+  return data as PantryItem;
+}
+
 /**
  * Manual edits (people, per-person use, learning on/off). The burn-down restarts from
  * what's left now, so a change only affects the future, never the past.

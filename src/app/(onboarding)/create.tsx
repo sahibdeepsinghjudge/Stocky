@@ -55,7 +55,7 @@ function CreateHomeForm() {
       <FamilyHero people={people} />
       <View style={{ gap: 6 }}>
         <Text style={Type.largeTitle}>Your home</Text>
-        <Text style={Type.callout}>Everyone in a bubble shares one pantry. Tell Stocky who's at home so it can guess how long things last.</Text>
+        <Text style={Type.callout}>Everyone at home shares one pantry and one shopping list.</Text>
       </View>
 
       <TextField

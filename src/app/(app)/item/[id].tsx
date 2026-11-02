@@ -1,10 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Animated from 'react-native-reanimated';
+import Svg, { Circle } from 'react-native-svg';
 
 import { Button } from '@/components/button';
+import { PressableScale } from '@/components/pressable-scale';
+import { Motion } from '@/constants/motion';
 import { ItemIcon } from '@/components/item-icon';
 import { MiniStepper } from '@/components/mini-stepper';
 import { Screen } from '@/components/screen';
@@ -13,9 +15,9 @@ import { useCatalog } from '@/lib/catalog';
 import { confirmDialog } from '@/lib/confirm';
 import { feedback } from '@/lib/feedback';
 import { haptic } from '@/lib/haptics';
-import { removeItem, setLevel, updateUsage } from '@/lib/pantry-actions';
+import { removeItem, restoreItem, setLevel, updateUsage } from '@/lib/pantry-actions';
 import { addToList, listEntryFor } from '@/lib/shopping';
-import { LASTS_DAYS, lastsIndex, lastsLabel, stockLabel, stockOf, tones, type PantryItem } from '@/lib/stock';
+import { LASTS_DAYS, lastsIndex, lastsLabel, stockOf, tones, type PantryItem } from '@/lib/stock';
 import { friendlyError } from '@/lib/supabase';
 import { formatAmount } from '@/lib/units';
 import { usePantry } from '@/providers/pantry';
@@ -25,11 +27,15 @@ import { Mascot } from '@/components/mascot';
 import { Toggle } from '@/components/toggle';
 
 const RING = 2 * Math.PI * 52;
+// The one answer to "how much is left?", from full to finished.
 const LEVELS = [
+  { label: 'Full', fraction: 1 },
   { label: 'About ¾', fraction: 0.75 },
   { label: 'Half', fraction: 0.5 },
   { label: 'About ¼', fraction: 0.25 },
-];
+  { label: 'Almost out', fraction: 0.1 },
+  { label: 'Finished', fraction: 0 },
+] as const;
 
 export default function ItemDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -59,6 +65,8 @@ function ItemDetail({ item, now }: { item: PantryItem; now: number }) {
 
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  // The row as it was before the last level change, so a mis-tap can be undone.
+  const [undo, setUndo] = useState<PantryItem | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Usage edits save shortly after the last tap, so a few taps make one write.
@@ -83,6 +91,7 @@ function ItemDetail({ item, now }: { item: PantryItem; now: number }) {
     setError(null);
     try {
       const { row, before, observed } = await setLevel(item, remaining, now);
+      setUndo(item);
       upsertLocal(row);
       setDaily(row.daily_use);
       if (remaining <= 0) feedback.sad();
@@ -97,6 +106,34 @@ function ItemDetail({ item, now }: { item: PantryItem; now: number }) {
       setError(friendlyError(e));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const undoLevel = async () => {
+    if (!undo) return;
+    setBusy(true);
+    try {
+      const row = await restoreItem(undo);
+      upsertLocal(row);
+      setDaily(row.daily_use);
+      haptic.select();
+      setNote('Undone. Back to how it was.');
+      setUndo(null);
+    } catch (e) {
+      haptic.error();
+      setError(friendlyError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const addToShoppingList = async () => {
+    try {
+      list.upsertLocal(await addToList(item.household_id, listEntryFor(item, catalog.find((c) => c.id === item.catalog_id))));
+      feedback.pop();
+    } catch (e) {
+      haptic.error();
+      setError(friendlyError(e));
     }
   };
 
@@ -125,7 +162,7 @@ function ItemDetail({ item, now }: { item: PantryItem; now: number }) {
             : `Runs out around ${new Date(now + (stock.remaining / perDay) * 86_400_000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`;
 
   return (
-    <Screen back="Pantry" footer={<Button title="Refilled" onPress={() => router.push({ pathname: '/add', params: { id: item.id } })} />}>
+    <Screen back="Pantry" footer={<Button title={`Restock ${item.name}`} onPress={() => router.push({ pathname: '/add', params: { id: item.id } })} />}>
       <View style={styles.hero}>
         <ItemIcon emoji={item.emoji} name={item.name} category={category} size={88} />
         <Text style={Type.largeTitle}>{item.name}</Text>
@@ -152,56 +189,64 @@ function ItemDetail({ item, now }: { item: PantryItem; now: number }) {
             />
           </Svg>
           <View style={styles.ringCenter}>
-            <Text style={styles.ringNumber}>{stock.remaining <= 0 ? 0 : stock.daysLeft}</Text>
-            <Text style={Type.footnote}>{stock.daysLeft === 1 ? 'day left' : 'days left'}</Text>
+            {stock.remaining <= 0 ? (
+              <Text style={[styles.ringWord, { color: tone.text }]}>Out</Text>
+            ) : (
+              <>
+                <Text style={styles.ringNumber}>{stock.daysLeft}</Text>
+                <Text style={Type.footnote}>{stock.daysLeft === 1 ? 'day left' : 'days left'}</Text>
+              </>
+            )}
           </View>
         </View>
-        <View style={{ flex: 1, gap: 6, alignItems: 'flex-start' }}>
-          <View style={[styles.pill, { backgroundColor: tone.tint }]}>
-            <Text style={[styles.pillText, { color: tone.text }]}>{stockLabel(stock)}</Text>
-          </View>
-          <Text style={Type.headline}>{runsOut}</Text>
+        <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
+          <Text style={[Type.headline, { color: tone.text }]}>{runsOut}</Text>
           <Text style={Type.footnote}>About {amount(stock.remaining)} left</Text>
+          <PressableScale
+            onPress={addToShoppingList}
+            disabled={listed}
+            pressedScale={0.92}
+            accessibilityRole="button"
+            accessibilityLabel={listed ? `${item.name} is on the shopping list` : `Add ${item.name} to the shopping list`}
+            style={[styles.listPill, listed && { backgroundColor: Colors.plentyTint }]}>
+            <Text style={[styles.listPillText, listed && { color: Colors.plenty }]}>{listed ? '✓ On the list' : '+ Shopping list'}</Text>
+          </PressableScale>
         </View>
-      </View>
-
-      {note ? (
-        <Animated.View key={note} entering={FadeIn.duration(200)} style={[styles.note, { flexDirection: 'row', alignItems: 'center', gap: 10 }]} accessibilityLiveRegion="polite">
-          <Mascot size={34} mood={/finished/i.test(note) ? 'sad' : 'excited'} fill={stock.fraction} noShadow />
-          <Text style={[styles.noteText, { flex: 1 }]}>{note}</Text>
-        </Animated.View>
-      ) : null}
-
-      <View style={styles.actions}>
-        <ActionTile label="Almost out" tint={Colors.soonTint} color={Colors.soon} icon="M7 16h10" disabled={busy} onPress={() => level(full * 0.1, 'Marked almost out')} />
-        <ActionTile label="Finished" tint={Colors.lowTint} color={Colors.low} icon="M9.5 10l5 5M14.5 10l-5 5" disabled={busy} onPress={() => level(0, 'Marked finished')} />
-        <ActionTile
-          label={listed ? 'On the list' : 'Add to list'}
-          tint={listed ? Colors.plentyTint : Colors.brandTint}
-          color={listed ? Colors.plenty : Colors.brandText}
-          icon={listed ? 'M8 12.5l3 3 5-6' : 'M12 8v8M8 12h8'}
-          disabled={busy || listed}
-          onPress={async () => {
-            try {
-              list.upsertLocal(await addToList(item.household_id, listEntryFor(item, catalog.find((c) => c.id === item.catalog_id))));
-              feedback.pop();
-            } catch (e) {
-              setError(friendlyError(e));
-            }
-          }}
-        />
       </View>
 
       <View style={styles.card}>
-        <Text style={Type.headline}>How much is left?</Text>
-        <View style={styles.levels}>
-          {LEVELS.map((l) => (
-            <Pressable key={l.label} disabled={busy} onPress={() => level(full * l.fraction, `Set to ${l.label.toLowerCase()}`)} style={({ pressed }) => [styles.levelChip, pressed && { opacity: 0.6 }]} accessibilityRole="button">
-              <Text style={styles.levelText}>{l.label}</Text>
-            </Pressable>
-          ))}
+        <View style={{ gap: 2 }}>
+          <Text style={Type.headline}>How much is left?</Text>
+          <Text style={Type.footnote}>Telling Stocky what's really left is how it learns your home.</Text>
         </View>
-        <Text style={Type.footnote}>Telling Stocky what's really left is how it learns your home.</Text>
+        <View style={styles.levels}>
+          {LEVELS.map((l) => {
+            const tint = l.fraction === 0 ? { bg: Colors.lowTint, fg: Colors.low } : l.fraction < 0.2 ? { bg: Colors.soonTint, fg: Colors.soon } : null;
+            return (
+              <PressableScale
+                key={l.label}
+                disabled={busy}
+                pressedScale={0.94}
+                onPress={() => level(full * l.fraction, l.fraction === 0 ? 'Marked finished' : `Set to ${l.label.toLowerCase()}`)}
+                accessibilityRole="button"
+                style={[styles.levelChip, tint && { backgroundColor: tint.bg }, busy && { opacity: 0.5 }]}>
+                <Text style={[styles.levelText, tint && { color: tint.fg }]}>{l.label}</Text>
+              </PressableScale>
+            );
+          })}
+        </View>
+        {note ? (
+          <Animated.View key={note} entering={Motion.rise} exiting={Motion.exit} style={styles.note} accessibilityLiveRegion="polite">
+            <Mascot size={34} mood={/finished/i.test(note) ? 'sad' : 'excited'} fill={stock.fraction} noShadow />
+            <Text style={[styles.noteText, { flex: 1 }]}>{note}</Text>
+            {undo ? (
+              <Pressable onPress={undoLevel} disabled={busy} hitSlop={10} accessibilityRole="button" accessibilityLabel="Undo">
+                <Text style={styles.undo}>Undo</Text>
+              </Pressable>
+            ) : null}
+          </Animated.View>
+        ) : null}
+        {error ? <Text style={[Type.footnote, { color: Colors.low }]}>{error}</Text> : null}
       </View>
 
       <View style={styles.card}>
@@ -237,9 +282,11 @@ function ItemDetail({ item, now }: { item: PantryItem; now: number }) {
         </View>
         <View style={styles.inline}>
           <View style={{ flex: 1 }}>
-            <Text style={Type.body}>Learn from my updates</Text>
+            <Text style={Type.body}>Adjust to my home</Text>
             <Text style={Type.footnote}>
-              {item.learned_count > 0 ? `Tuned from ${item.learned_count} ${item.learned_count === 1 ? 'update' : 'updates'}` : "Using Stocky's starting guess"}
+              {item.learned_count > 0
+                ? `Learned from ${item.learned_count} of your ${item.learned_count === 1 ? 'answer' : 'answers'}`
+                : "Using Stocky's starting guess for now"}
             </Text>
           </View>
           <Toggle
@@ -256,27 +303,11 @@ function ItemDetail({ item, now }: { item: PantryItem; now: number }) {
         </View>
       </View>
 
-      {error ? <Text style={[Type.footnote, { color: Colors.low }]}>{error}</Text> : null}
       <Button title={`Remove ${item.name}`} variant="plain" onPress={confirmRemove} />
     </Screen>
   );
 }
 
-function ActionTile({ label, tint, color, icon, onPress, disabled }: { label: string; tint: string; color: string; icon: string; onPress: () => void; disabled: boolean }) {
-  const { Type } = useTheme();
-  const styles = useStyles();
-  return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={({ pressed }) => [styles.tile, (pressed || disabled) && { opacity: 0.6 }]}>
-      <View style={[styles.tileIcon, { backgroundColor: tint }]}>
-        <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round">
-          <Path d="M7 3h10a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" />
-          <Path d={icon} />
-        </Svg>
-      </View>
-      <Text style={Type.headline}>{label}</Text>
-    </Pressable>
-  );
-}
 
 function relativeDay(iso: string, now: number) {
   const days = Math.floor((now - new Date(iso).getTime()) / 86_400_000);
@@ -292,16 +323,15 @@ const useStyles = makeStyles((Colors, Type) => ({
   ring: { width: 104, height: 104 },
   ringCenter: { position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' },
   ringNumber: { ...Type.largeTitle, fontSize: 34, lineHeight: 38 },
-  pill: { paddingHorizontal: 10, height: 26, borderRadius: 13, justifyContent: 'center' },
-  pillText: { fontSize: 13, fontWeight: '700' },
-  note: { backgroundColor: Colors.brandTint, borderRadius: 14, padding: 12 },
+  ringWord: { ...Type.title, fontSize: 26, lineHeight: 30 },
+  listPill: { marginTop: 6, height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: Colors.brandTint, justifyContent: 'center' },
+  listPillText: { fontSize: 14, fontWeight: '600', color: Colors.brandText },
+  note: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: Colors.brandTint, borderRadius: 14, padding: 12 },
+  undo: { fontSize: 15, fontWeight: '700', color: Colors.brandText },
   noteText: { fontSize: 14, fontWeight: '600', color: Colors.brandText, lineHeight: 20 },
-  actions: { flexDirection: 'row', gap: 10 },
-  tile: { flex: 1, backgroundColor: Colors.card, borderRadius: 20, paddingVertical: 14, alignItems: 'center', gap: 8 },
-  tileIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: Colors.card, borderRadius: Radius.card, padding: 16, gap: 14 },
-  levels: { flexDirection: 'row', gap: 8 },
-  levelChip: { flex: 1, height: 40, borderRadius: 12, backgroundColor: Colors.ground, alignItems: 'center', justifyContent: 'center' },
+  levels: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  levelChip: { flexBasis: '30%', flexGrow: 1, height: 40, borderRadius: 12, backgroundColor: Colors.ground, alignItems: 'center', justifyContent: 'center' },
   levelText: { fontSize: 15, fontWeight: '600', color: Colors.ink },
   inline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
 }));

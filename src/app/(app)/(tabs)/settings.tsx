@@ -7,6 +7,7 @@ import Svg, { Path } from 'react-native-svg';
 import { router } from 'expo-router';
 
 import { Button } from '@/components/button';
+import { PressableScale } from '@/components/pressable-scale';
 import { asVariant, Mascot } from '@/components/mascot';
 import { Screen } from '@/components/screen';
 import { Toggle } from '@/components/toggle';
@@ -41,14 +42,15 @@ export default function SettingsScreen() {
     <Screen>
       <Text style={Type.largeTitle}>Settings</Text>
 
-      <Pressable
+      <PressableScale
+        pressedScale={0.98}
         onPress={() => {
           haptic.tap();
           router.push('/details');
         }}
         accessibilityRole="button"
         accessibilityLabel={`${profile?.display_name}, ${household.name}. Edit details`}
-        style={({ pressed }) => [styles.card, styles.profile, pressed && { opacity: 0.8 }]}>
+        style={[styles.card, styles.profile]}>
         <Mascot size={64} variant={asVariant(profile?.mascot)} mood="happy" fill={0.7} tile />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={Type.title} numberOfLines={1}>
@@ -61,7 +63,7 @@ export default function SettingsScreen() {
         <View style={styles.editPill}>
           <Text style={styles.editText}>Edit</Text>
         </View>
-      </Pressable>
+      </PressableScale>
 
       <Text style={styles.section}>Family</Text>
       <View style={styles.invite}>
@@ -264,18 +266,19 @@ export default function SettingsScreen() {
         />
       </View>
 
-      <Pressable
+      <PressableScale
+        pressedScale={0.98}
         onPress={async () => {
           const ok = await confirmDialog({ title: 'Sign out of Stocky?', message: 'Your home and pantry stay safe. Sign in again with the same email to get back.', confirm: 'Sign out', destructive: true });
           if (ok) signOut();
         }}
         accessibilityRole="button"
-        style={({ pressed }) => [styles.card, styles.signOut, pressed && { opacity: 0.7 }]}>
+        style={[styles.card, styles.signOut]}>
         <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={Colors.low} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
           <Path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" />
         </Svg>
         <Text style={styles.signOutText}>Sign out</Text>
-      </Pressable>
+      </PressableScale>
 
       <View style={styles.footer}>
         <Mascot size={36} fill={0.6} />
@@ -297,7 +300,7 @@ function SettingsRow({ label, detail, onPress, destructive, last }: { label: str
         onPress();
       }}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.row, !last && styles.divider, pressed && { opacity: 0.6 }]}>
+      style={({ pressed }) => [styles.row, !last && styles.divider, pressed && { backgroundColor: Colors.field, marginHorizontal: -16, paddingHorizontal: 16 }]}>
       <Text style={[Type.body, { flex: 1 }, destructive && { color: Colors.low, fontWeight: '500' }]}>{label}</Text>
       {detail ? (
         <Text style={[Type.callout, styles.rowDetail]} numberOfLines={1}>

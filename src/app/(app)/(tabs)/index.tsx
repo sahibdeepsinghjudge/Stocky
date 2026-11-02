@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { Keyframe } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -93,8 +93,6 @@ export default function PantryScreen() {
     }
   };
 
-  // Real date even while paused (the stock clock stands still, the calendar doesn't).
-  const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -106,18 +104,23 @@ export default function PantryScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.brand} />}
         contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.date}>{today}</Text>
+          <View style={{ flex: 1, gap: 4 }}>
             <Text style={Type.largeTitle}>Pantry</Text>
+            {/* Whose pantry this is, and that the family shares it. */}
+            <View style={styles.family} accessible accessibilityLabel={`${household?.name}, shared by ${members.length} ${members.length === 1 ? 'person' : 'people'}`}>
+              <View style={styles.avatars}>
+                {members.slice(0, 3).map((m, i) => (
+                  <View key={m.user_id} style={[styles.avatar, { marginLeft: i ? -7 : 0 }]}>
+                    <Mascot size={20} variant={asVariant(m.mascot)} fill={0.6} tile />
+                  </View>
+                ))}
+              </View>
+              <Text style={Type.footnote} numberOfLines={1}>
+                {household?.name}
+              </Text>
+            </View>
           </View>
           <StreakPill />
-          <View style={styles.avatars} accessibilityLabel={`${household?.name}, ${members.length} members`}>
-            {members.slice(0, 3).map((m, i) => (
-              <View key={m.user_id} style={[styles.avatar, { marginLeft: i ? -9 : 0 }]}>
-                <Mascot size={28} variant={asVariant(m.mascot)} fill={0.6} tile />
-              </View>
-            ))}
-          </View>
           {items.length ? (
             <PressableScale
               onPress={togglePause}
@@ -175,28 +178,30 @@ export default function PantryScreen() {
                     <Text style={styles.countText}>{low.length}</Text>
                   </View>
                 </View>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.lowRow} style={styles.bleed}>
-                  {low.map((r) => (
+                {/* A vertical list: the most important things in the app are never scrolled off to the side. */}
+                <View style={styles.listCard}>
+                  {low.map((r, i) => (
                     // Two sibling buttons (open the item / add to list), never one inside the other:
                     // nested buttons are invalid in the web build.
-                    <View key={r.item.id} style={styles.lowCard}>
-                      <Pressable
+                    <View key={r.item.id} style={[styles.lowRow, i < low.length - 1 && styles.rowDivider]}>
+                      <PressableScale
                         onPress={() => openItem(r.item.id)}
+                        pressedScale={0.98}
                         accessibilityRole="button"
                         accessibilityLabel={`${r.item.name}, ${stockLabel(r.stock)}`}
-                        style={({ pressed }) => [{ gap: 10 }, pressed && { opacity: 0.7 }]}>
-                        <ItemIcon emoji={r.item.emoji} name={r.item.name} category={r.category} size={56} />
-                        <View style={{ gap: 2 }}>
+                        style={styles.lowMain}>
+                        <ItemIcon emoji={r.item.emoji} name={r.item.name} category={r.category} size={44} />
+                        <View style={{ flex: 1, gap: 2 }}>
                           <Text style={Type.headline} numberOfLines={1}>
                             {r.item.name}
                           </Text>
                           <Text style={[styles.status, { color: tones(Colors)[r.stock.tone].text }]}>{stockLabel(r.stock)}</Text>
                         </View>
-                      </Pressable>
+                      </PressableScale>
                       <ListButton row={r} />
                     </View>
                   ))}
-                </ScrollView>
+                </View>
               </View>
             ) : (
               <View style={styles.allGood}>
@@ -231,7 +236,7 @@ export default function PantryScreen() {
                 {[null, ...categories].map((c) => {
                   const on = category === c;
                   return (
-                    <Pressable
+                    <PressableScale
                       key={c ?? 'all'}
                       onPress={() => {
                         haptic.select();
@@ -241,7 +246,7 @@ export default function PantryScreen() {
                       accessibilityState={{ selected: on }}
                       style={[styles.chip, on && styles.chipOn]}>
                       <Text style={[styles.chipText, on && styles.chipTextOn]}>{c ? CATEGORY_LABELS[c] ?? c : 'All'}</Text>
-                    </Pressable>
+                    </PressableScale>
                   );
                 })}
               </ScrollView>
@@ -311,9 +316,10 @@ function StockRow({ row, last }: { row: Row; last: boolean }) {
   const { item, stock } = row;
   const tone = tones(Colors)[stock.tone];
   return (
-    <Pressable
+    <PressableScale
       onPress={() => openItem(item.id)}
-      style={({ pressed }) => [styles.row, !last && styles.rowDivider, pressed && { opacity: 0.6 }]}
+      pressedScale={0.98}
+      style={[styles.row, !last && styles.rowDivider]}
       accessibilityRole="button"
       accessibilityLabel={`${item.name}, ${stockLabel(stock)}, about ${formatAmount(stock.remaining, item.unit, item.count_noun)} left`}>
       <ItemIcon emoji={item.emoji} name={item.name} category={row.category} />
@@ -331,7 +337,7 @@ function StockRow({ row, last }: { row: Row; last: boolean }) {
           <Meter fraction={stock.fraction} color={tone.bar} />
         </View>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -342,8 +348,9 @@ function EmptyPantry() {
     <View style={styles.empty}>
       <Mascot size={120} mood="thinking" fill={0.08} />
       <Text style={[Type.title, { textAlign: 'center' }]}>Your pantry is empty</Text>
-      <Text style={[Type.callout, { textAlign: 'center' }]}>Add what's in your kitchen. Stocky works out how long each thing lasts.</Text>
-      <Button title="Add groceries" onPress={() => router.push('/add')} style={{ alignSelf: 'stretch', marginTop: 6 }} />
+      <Text style={[Type.callout, { textAlign: 'center' }]}>Tick off what's in your kitchen in one go, or paste a list from WhatsApp. Stocky works out how long each thing lasts.</Text>
+      <Button title="Tick off what you have" onPress={() => router.push('/add')} style={{ alignSelf: 'stretch', marginTop: 6 }} />
+      <Button title="Paste a shopping list" variant="secondary" onPress={() => router.push({ pathname: '/add', params: { mode: 'paste' } })} style={{ alignSelf: 'stretch' }} />
     </View>
   );
 }
@@ -353,9 +360,8 @@ const useStyles = makeStyles((Colors, Type) => ({
   content: { paddingHorizontal: 20, paddingBottom: 32, gap: 16 },
   bleed: { marginHorizontal: -20 },
   header: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, paddingTop: 4 },
-  date: { ...Type.label, textTransform: 'uppercase', letterSpacing: 0.3 },
-  avatars: { flexDirection: 'row', paddingBottom: 6 },
-  avatar: { borderRadius: 9, borderWidth: 2, borderColor: Colors.ground },
+  avatars: { flexDirection: 'row' },
+  avatar: { borderRadius: 7, borderWidth: 1.5, borderColor: Colors.ground },
   pauseButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   paused: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.brandTint, borderRadius: Radius.card, padding: 14 },
   resume: { height: 40, paddingHorizontal: 16 },
@@ -363,10 +369,11 @@ const useStyles = makeStyles((Colors, Type) => ({
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   countPill: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 7, backgroundColor: '#FFB020', alignItems: 'center', justifyContent: 'center' },
   countText: { fontSize: 13, fontWeight: '800', color: '#1C1C1E' },
-  lowRow: { paddingHorizontal: 20, gap: 12 },
-  lowCard: { width: 148, backgroundColor: Colors.card, borderRadius: Radius.card, padding: 14, gap: 10 },
+  lowRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  lowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  family: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   status: { fontSize: 13, fontWeight: '700' },
-  listButton: { height: 32, borderRadius: 16, backgroundColor: Colors.brandTint, alignItems: 'center', justifyContent: 'center' },
+  listButton: { height: 32, minWidth: 84, paddingHorizontal: 12, borderRadius: 16, backgroundColor: Colors.brandTint, alignItems: 'center', justifyContent: 'center' },
   listButtonText: { fontSize: 14, fontWeight: '600', color: Colors.brandText },
   allGood: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: Colors.card, borderRadius: Radius.card, padding: 14 },
   search: { height: 40, borderRadius: 12, backgroundColor: Colors.field, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 },
