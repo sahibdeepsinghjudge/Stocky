@@ -1,68 +1,127 @@
 <!doctype html>
 <html lang="en-IN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stocky: know what's at home</title>
-  <meta name="description" content="Stocky is a shared pantry tracker for Indian homes. It predicts when things run out and keeps one shopping list for the whole family.">
-  <meta name="theme-color" content="#5B4FE9">
-  <link rel="icon" href="/logo.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/styles.css">
-</head>
-<body>
-  <div class="wrap">
-    <header class="bar">
-      <a class="brand" href="/" aria-label="Stocky home">
-        <img src="/logo.svg" alt="">
-        <span class="wordmark">stocky</span>
-      </a>
-      <span class="by">by apnishop.com</span>
-    </header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stocky: know what's at home</title>
+    <meta
+      name="description"
+      content="Stocky is a shared pantry tracker for Indian homes. It predicts when things run out and keeps one shopping list for the whole family."
+    />
+    <meta name="theme-color" content="#5B4FE9" />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="bar">
+        <a class="brand" href="/" aria-label="Stocky home">
+          <img src="/logo.svg" alt="" />
+          <span class="wordmark">stocky</span>
+        </a>
+        <span class="by">by apnishop.in</span>
+      </header>
 
-    <main>
-      <section class="hero">
-        <div>
-          <h1>Never forget what's at home.</h1>
-          <p class="lead">Stocky keeps track of your kitchen for the whole family. It works out when the atta, milk and dal will run out, and tells you before they do.</p>
-          <p class="muted">Coming soon to Google Play.</p>
-        </div>
-        <svg class="jar" viewBox="0 0 120 120" role="img" aria-label="Stocky, a smiling jar">
-          <ellipse cx="60" cy="107" rx="30" ry="4.5" fill="#1E1B4B" opacity="0.14"/>
-          <rect x="35" y="20" width="50" height="15" rx="6" fill="#FFC93C"/>
-          <rect x="35" y="30" width="50" height="5" rx="2" fill="#E8A91F"/>
-          <rect x="39" y="34" width="42" height="7" rx="3" fill="#E4E1FF"/>
-          <rect x="27" y="39" width="66" height="63" rx="20" fill="#FFFFFF" stroke="#CFCBF2" stroke-width="2.5"/>
-          <path d="M27 66 Q43 59 60 66 T93 66 V82 A20 20 0 0 1 73 102 H47 A20 20 0 0 1 27 82 Z" fill="#FFD25E"/>
-          <rect x="34" y="47" width="5" height="20" rx="2.5" fill="#E9E7FF"/>
-          <circle cx="44" cy="63" r="3.6" fill="#FFB8C6"/>
-          <circle cx="76" cy="63" r="3.6" fill="#FFB8C6"/>
-          <circle cx="50" cy="54" r="4.2" fill="#1E1B4B"/>
-          <circle cx="70" cy="54" r="4.2" fill="#1E1B4B"/>
-          <path d="M53 63 Q60 70 67 63" stroke="#1E1B4B" stroke-width="3.6" fill="none" stroke-linecap="round"/>
-        </svg>
-      </section>
+      <main>
+        <section class="hero">
+          <div>
+            <h1>Never forget what's at home.</h1>
+            <p class="lead">
+              Stocky keeps track of your kitchen for the whole family. It works
+              out when the atta, milk and dal will run out, and tells you before
+              they do.
+            </p>
+            <p class="muted">Coming soon to Google Play.</p>
+          </div>
+          <svg
+            class="jar"
+            viewBox="0 0 120 120"
+            role="img"
+            aria-label="Stocky, a smiling jar"
+          >
+            <ellipse
+              cx="60"
+              cy="107"
+              rx="30"
+              ry="4.5"
+              fill="#1E1B4B"
+              opacity="0.14"
+            />
+            <rect x="35" y="20" width="50" height="15" rx="6" fill="#FFC93C" />
+            <rect x="35" y="30" width="50" height="5" rx="2" fill="#E8A91F" />
+            <rect x="39" y="34" width="42" height="7" rx="3" fill="#E4E1FF" />
+            <rect
+              x="27"
+              y="39"
+              width="66"
+              height="63"
+              rx="20"
+              fill="#FFFFFF"
+              stroke="#CFCBF2"
+              stroke-width="2.5"
+            />
+            <path
+              d="M27 66 Q43 59 60 66 T93 66 V82 A20 20 0 0 1 73 102 H47 A20 20 0 0 1 27 82 Z"
+              fill="#FFD25E"
+            />
+            <rect x="34" y="47" width="5" height="20" rx="2.5" fill="#E9E7FF" />
+            <circle cx="44" cy="63" r="3.6" fill="#FFB8C6" />
+            <circle cx="76" cy="63" r="3.6" fill="#FFB8C6" />
+            <circle cx="50" cy="54" r="4.2" fill="#1E1B4B" />
+            <circle cx="70" cy="54" r="4.2" fill="#1E1B4B" />
+            <path
+              d="M53 63 Q60 70 67 63"
+              stroke="#1E1B4B"
+              stroke-width="3.6"
+              fill="none"
+              stroke-linecap="round"
+            />
+          </svg>
+        </section>
 
-      <section class="card">
-        <ul class="facts">
-          <li><span class="meter" aria-hidden="true"><span style="width:30%;background:#FFB020"></span></span>
-            <div><b>Knows what's running low</b>Each item counts down on its own estimate, so nobody has to count stock.</div></li>
-          <li><span class="meter" aria-hidden="true"><span style="width:65%;background:#34C759"></span></span>
-            <div><b>Learns your home</b>Say "finished" or "still some left" and the next estimate gets closer to how your home really uses things.</div></li>
-          <li><span class="meter" aria-hidden="true"><span style="width:90%;background:#5B4FE9"></span></span>
-            <div><b>One list for the family</b>Everyone at home shares the same pantry and shopping list, live. Join with a code.</div></li>
-        </ul>
-      </section>
-    </main>
+        <section class="card">
+          <ul class="facts">
+            <li>
+              <span class="meter" aria-hidden="true"
+                ><span style="width: 30%; background: #ffb020"></span
+              ></span>
+              <div>
+                <b>Knows what's running low</b>Each item counts down on its own
+                estimate, so nobody has to count stock.
+              </div>
+            </li>
+            <li>
+              <span class="meter" aria-hidden="true"
+                ><span style="width: 65%; background: #34c759"></span
+              ></span>
+              <div>
+                <b>Learns your home</b>Say "finished" or "still some left" and
+                the next estimate gets closer to how your home really uses
+                things.
+              </div>
+            </li>
+            <li>
+              <span class="meter" aria-hidden="true"
+                ><span style="width: 90%; background: #5b4fe9"></span
+              ></span>
+              <div>
+                <b>One list for the family</b>Everyone at home shares the same
+                pantry and shopping list, live. Join with a code.
+              </div>
+            </li>
+          </ul>
+        </section>
+      </main>
 
-    <footer>
-      <nav aria-label="Legal">
-        <a href="/privacy/">Privacy policy</a>
-        <a href="/delete-account/">Delete your account</a>
-        <a href="mailto:stocky@happpening.com">Contact</a>
-      </nav>
-      Stocky is made by apnishop.com in Amritsar, India.
-    </footer>
-  </div>
-</body>
+      <footer>
+        <nav aria-label="Legal">
+          <a href="/privacy/">Privacy policy</a>
+          <a href="/delete-account/">Delete your account</a>
+          <a href="mailto:stocky@happpening.com">Contact</a>
+        </nav>
+        Stocky is made by apnishop.in in Amritsar, India.
+      </footer>
+    </div>
+  </body>
 </html>
