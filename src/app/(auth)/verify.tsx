@@ -6,6 +6,7 @@ import { Button } from '@/components/button';
 import { OtpInput } from '@/components/otp-input';
 import { MascotGuide } from '@/components/mascot-guide';
 import { Screen } from '@/components/screen';
+import { demoPassword, isDemoEmail } from '@/lib/demo';
 import { haptic } from '@/lib/haptics';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { useTheme } from '@/providers/theme';
@@ -31,7 +32,9 @@ export default function VerifyScreen() {
   const verify = async (token: string) => {
     setVerifying(true);
     setError(null);
-    const { error: verifyError } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
+    const { error: verifyError } = isDemoEmail(email)
+      ? await supabase.auth.signInWithPassword({ email, password: demoPassword(token) })
+      : await supabase.auth.verifyOtp({ email, token, type: 'email' });
     if (verifyError) {
       setVerifying(false);
       haptic.error();
@@ -47,7 +50,9 @@ export default function VerifyScreen() {
   const resend = async () => {
     setNotice(null);
     setError(null);
-    const { error: otpError } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    const { error: otpError } = isDemoEmail(email)
+      ? { error: null }
+      : await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
     if (otpError) {
       haptic.error();
       setError(friendlyError(otpError));

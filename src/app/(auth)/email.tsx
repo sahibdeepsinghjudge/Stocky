@@ -6,6 +6,7 @@ import { Button } from '@/components/button';
 import { MascotGuide } from '@/components/mascot-guide';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
+import { isDemoEmail } from '@/lib/demo';
 import { haptic } from '@/lib/haptics';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { useTheme } from '@/providers/theme';
@@ -24,6 +25,10 @@ export default function EmailScreen() {
     if (!EMAIL.test(trimmed)) {
       haptic.error();
       setError("That doesn't look like an email address.");
+      return;
+    }
+    if (isDemoEmail(trimmed)) {
+      router.push({ pathname: '/verify', params: { email: trimmed } });
       return;
     }
     setSending(true);

@@ -52,7 +52,6 @@ What an ordinary shopping-list app can't truthfully claim:
 
 - Starting catalog of about 63 Indian household items: `supabase/migrations/20261025000300_catalog_seed.sql`.
 - No testimonials, user numbers, reviews or press yet. Future work must not invent any.
-- The Thiings icon set needs its $49 Indie licence before shipping.
 
 ## Product Principles
 

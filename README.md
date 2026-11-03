@@ -58,4 +58,3 @@ Try the paid state locally: `node --env-file=.env.local scripts/unlock-home.mjs 
 - Fill in `src/constants/links.ts`: privacy policy URL, account-deletion web page URL (Play asks for both), support email.
 
 - `com.stocky.home` is a placeholder package name and can't be changed after publishing. Confirm it.
-- Thiings product icons need the Indie licence for a paid app.
