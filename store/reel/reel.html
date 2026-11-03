@@ -1,0 +1,473 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Stocky reel</title>
+<!-- 1080×1920 reel. render(t) draws the frame at t seconds; render.mjs captures it frame by frame. -->
+<style>
+@font-face { font-family: Nunito; font-weight: 800; src: url(../../website/fonts/Nunito_800ExtraBold.ttf); }
+@font-face { font-family: Nunito; font-weight: 900; src: url(../../website/fonts/Nunito_900Black.ttf); }
+:root {
+  --indigo: #5B4FE9; --indigo-text: #4B3FD9; --mist: #EEEDFD; --honey: #FFC93C;
+  --shelf: #F2F2F7; --ink: #1C1C1E; --ink2: #6B6B72; --ink3: #8E8E93; --hair: #E5E5EA;
+  --green: #15803D; --green-tint: #E6F6EC; --amber: #A15C00; --amber-tint: #FFF1D6;
+  --red: #D93036; --red-tint: #FDECEC; --cream: #FFF6E5;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; color: var(--ink);
+  font-family: -apple-system, "SF Pro Text", Roboto, sans-serif; }
+.abs { position: absolute; }
+.layer { position: absolute; inset: 0; opacity: 0; }
+.nun { font-family: Nunito; }
+.emoji { font-family: "Apple Color Emoji", "Noto Color Emoji", sans-serif; line-height: 1; }
+
+/* captions */
+#cap { position: absolute; left: 60px; right: 60px; top: 200px; text-align: center; z-index: 50;
+  font: 900 76px/1.14 Nunito; letter-spacing: -0.8px; }
+#cap span { display: inline-block; margin: 0 9px; }
+
+/* problem scenes */
+.cupboard { left: 90px; right: 90px; top: 640px; height: 900px; border-radius: 48px; background: #F3E3C4; }
+.plank { left: 60px; right: 60px; height: 34px; border-radius: 12px; background: #D9B88A; }
+.pack { width: 250px; height: 330px; }
+.tag { padding: 18px 34px; border-radius: 999px; font: 900 52px/1 Nunito; color: #fff; background: var(--red); white-space: nowrap; }
+.ghost { width: 230px; height: 230px; border-radius: 40px; border: 6px dashed #E7B3B5; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px; font: 800 34px Nunito; color: var(--red); }
+
+/* phone */
+#phone { left: 150px; top: 560px; width: 780px; height: 1580px; border-radius: 118px; background: #17171A; padding: 22px;
+  box-shadow: 0 50px 120px rgba(20, 10, 90, .45); z-index: 10; transform-origin: 50% 0; }
+#phone2 { left: 150px; top: 560px; width: 780px; height: 1580px; border-radius: 118px; background: #17171A; padding: 22px;
+  box-shadow: 0 50px 120px rgba(20, 10, 90, .45); z-index: 9; transform-origin: 50% 0; opacity: 0; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 96px; background: var(--shelf); overflow: hidden; }
+.scr { position: absolute; inset: 0; padding: 56px 44px 0; opacity: 0; }
+.brand { display: flex; align-items: center; gap: 14px; font: 900 44px Nunito; color: var(--indigo); letter-spacing: -1px; }
+.brand .ic { width: 58px; height: 58px; border-radius: 16px; background: var(--indigo); display: flex; align-items: center; justify-content: center; }
+.h1 { font: 900 72px/1.05 Nunito; letter-spacing: -1px; margin-top: 30px; }
+.sub { font-size: 30px; color: var(--ink2); margin-top: 8px; }
+.card { background: #fff; border-radius: 40px; }
+.row { display: flex; align-items: center; gap: 24px; padding: 22px 26px; border-bottom: 2px solid var(--hair); }
+.row:last-child { border-bottom: none; }
+.ei { width: 88px; height: 88px; border-radius: 26px; display: flex; align-items: center; justify-content: center; font-size: 52px; flex: none; }
+.nm { font-size: 38px; font-weight: 600; }
+.mt { font-size: 29px; font-weight: 600; margin-top: 4px; }
+.pill { margin-left: auto; padding: 14px 24px; border-radius: 999px; font-size: 28px; font-weight: 700; white-space: nowrap; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 30px; }
+.tile { height: 196px; border-radius: 36px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; font-size: 28px; font-weight: 600; position: relative; border: 5px solid transparent; }
+.tile .emoji { font-size: 84px; }
+.tile .ck { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; background: var(--indigo); color: #fff;
+  font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; opacity: 0; }
+.btn { height: 104px; border-radius: 34px; background: var(--indigo); color: #fff; font-size: 36px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; }
+.seg { height: 92px; border-radius: 26px; background: #EFEFF4; font-size: 31px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.aisle { font: 800 26px Nunito; letter-spacing: 1.5px; color: var(--ink3); margin: 30px 8px 12px; }
+.box { width: 54px; height: 54px; border-radius: 50%; border: 4px solid #C7C7CC; flex: none; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 30px; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- backgrounds -->
+  <div class="layer" id="bgCream" style="background: var(--cream); opacity: 1"></div>
+  <div class="layer" id="bgRed" style="background: #FDF0EE"></div>
+  <div class="layer" id="bgIndigo" style="background: radial-gradient(120% 80% at 50% 30%, #6A5FF0 0%, #5B4FE9 50%, #4A3FD6 100%)"></div>
+
+  <!-- A: overbought atta -->
+  <div class="layer" id="sA">
+    <div class="abs cupboard"></div>
+    <div class="abs plank" style="left:150px; right:150px; top:1300px"></div>
+    <div class="abs pack" id="pk0" style="left:170px; top:970px"></div>
+    <div class="abs pack" id="pk1" style="left:415px; top:970px"></div>
+    <div class="abs pack" id="pk2" style="left:660px; top:970px"></div>
+    <div class="abs tag" id="tagA" style="left:0; right:0; margin:auto; width:max-content; top:1390px">×3 atta · Overbought</div>
+  </div>
+
+  <!-- B: milk ran out -->
+  <div class="layer" id="sB">
+    <svg class="abs" id="glass" style="left:340px; top:640px" width="400" height="640" viewBox="0 0 200 320">
+      <defs><clipPath id="gclip"><path d="M30 20 H170 L152 300 Q150 312 138 312 H62 Q50 312 48 300 Z"/></clipPath></defs>
+      <path d="M30 20 H170 L152 300 Q150 312 138 312 H62 Q50 312 48 300 Z" fill="#fff" />
+      <g clip-path="url(#gclip)"><rect id="milk" x="0" y="80" width="200" height="260" fill="#F4F1EA"/>
+        <rect id="milkTop" x="0" y="80" width="200" height="10" fill="#E9E4D8"/></g>
+      <path d="M30 20 H170 L152 300 Q150 312 138 312 H62 Q50 312 48 300 Z" fill="none" stroke="#C9CCD6" stroke-width="7" stroke-linejoin="round"/>
+      <rect x="52" y="50" width="12" height="200" rx="6" fill="#fff" opacity=".7"/>
+    </svg>
+    <div class="abs tag" id="tagB0" style="left:0; right:0; margin:auto; width:max-content; top:1340px">Ran out</div>
+    <div class="abs" id="againRow" style="left:0; right:0; top:1460px; display:flex; justify-content:center; gap:22px">
+      <div class="tag" style="font-size:36px; padding:14px 26px; background:#F7C9CB; color:var(--red)">Mon</div>
+      <div class="tag" style="font-size:36px; padding:14px 26px; background:#F7C9CB; color:var(--red)">Thu</div>
+      <div class="tag" style="font-size:36px; padding:14px 26px">Today</div>
+    </div>
+  </div>
+
+  <!-- C: too much / none -->
+  <div class="layer" id="sC">
+    <div class="abs" id="cLeft" style="left:70px; top:620px; width:450px; height:900px; border-radius:48px; background:#FFF1D6">
+      <div class="abs nun" style="left:0; right:0; top:44px; text-align:center; font-weight:900; font-size:54px; color:var(--amber)">Too much</div>
+      <div class="abs emoji" style="left:0; right:0; top:170px; text-align:center; font-size:110px; line-height:1.25">🧴🧴🧴<br>🍪🍪🍪<br>🧂🧂🧂<br>🍝🍝🍝</div>
+    </div>
+    <div class="abs" id="cRight" style="left:560px; top:620px; width:450px; height:900px; border-radius:48px; background:#FDECEC">
+      <div class="abs nun" style="left:0; right:0; top:44px; text-align:center; font-weight:900; font-size:54px; color:var(--red)">None left</div>
+      <div class="abs" style="left:0; right:0; top:170px; display:flex; flex-direction:column; align-items:center; gap:26px">
+        <div class="ghost" style="height:200px"><span class="emoji" style="font-size:80px; opacity:.3">🥛</span>Milk</div>
+        <div class="ghost" style="height:200px"><span class="emoji" style="font-size:80px; opacity:.3">🧅</span>Onions</div>
+        <div class="ghost" style="height:200px"><span class="emoji" style="font-size:80px; opacity:.3">🫘</span>Dal</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D: meet stocky -->
+  <div class="layer" id="sD">
+    <svg class="abs" id="bigJar" style="left:290px; top:560px" width="500" height="500" viewBox="0 0 120 120"></svg>
+    <div class="abs nun" id="wordD" style="left:0; right:0; top:1090px; text-align:center; font-weight:900; font-size:170px; color:#fff; letter-spacing:-5px">stocky</div>
+  </div>
+
+  <!-- phones -->
+  <div class="abs" id="phone"><div class="screen" id="screen1"></div></div>
+  <div class="abs" id="phone2"><div class="screen" id="screen2"></div></div>
+  <div class="abs" id="names" style="left:0; right:0; top:1540px; display:flex; justify-content:space-around; padding:0 60px; opacity:0; z-index:12">
+    <div class="nun" style="font-weight:900; font-size:46px; color:#fff">🫙 Priya</div>
+    <div class="nun" style="font-weight:900; font-size:46px; color:#fff">🫙 Rohan</div>
+  </div>
+
+  <!-- J: CTA -->
+  <div class="layer" id="sJ" style="z-index:20">
+    <svg class="abs" id="ctaJar" style="left:365px; top:430px" width="350" height="350" viewBox="0 0 120 120"></svg>
+    <div class="abs nun" id="ctaWord" style="left:0; right:0; top:790px; text-align:center; font-weight:900; font-size:150px; color:#fff; letter-spacing:-4px">stocky</div>
+    <div class="abs nun" id="cta1" style="left:0; right:0; top:1030px; text-align:center; font-weight:900; font-size:68px; color:#fff">No more double-buying.</div>
+    <div class="abs nun" id="cta2" style="left:0; right:0; top:1130px; text-align:center; font-weight:900; font-size:68px; color:var(--honey)">No more running out.</div>
+    <div class="abs" id="cta3" style="left:0; right:0; top:1300px; display:flex; flex-direction:column; align-items:center; gap:30px">
+      <div style="display:flex; align-items:center; gap:22px; background:#fff; color:var(--ink); border-radius:999px; padding:30px 56px; font-size:46px; font-weight:800">
+        <svg width="46" height="50" viewBox="0 0 46 50"><path d="M6 4 L42 25 L6 46 Z" fill="var(--indigo)" stroke="var(--indigo)" stroke-width="6" stroke-linejoin="round"/></svg>
+        Get it on Google Play</div>
+      <div style="font-size:38px; color:#E4E1FF; font-weight:600">Free for up to 15 items · stocky.apnishop.in</div>
+    </div>
+  </div>
+
+  <div id="cap"></div>
+</div>
+
+<script src="timeline.js"></script>
+<script>
+const TL = window.TL;
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };   // in-out cubic
+const out = x => 1 - Math.pow(1 - clamp(x), 3);                                                       // out cubic
+const p = (t, a, d) => clamp((t - a) / d);
+const S = k => TL[k][0].s;                                   // line start
+const W = (k, word) => TL[k].find(w => w.w.toLowerCase().replace(/[^a-z-]/g, '').startsWith(word)).s;
+const END = TL[9].at(-1).e + 1.9;
+window.DURATION = END;
+
+// window opacity with crossfades at both ends
+const win = (t, a, b, f = .32) => Math.min(ease(p(t, a, f)), 1 - ease(p(t, b - f, f)));
+const st = (el, o, tf) => { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; };
+
+/* ---------- shared drawing ---------- */
+function jarSVG(id) {
+  return `<defs><clipPath id="jc${id}"><rect x="27" y="39" width="66" height="63" rx="20"/></clipPath></defs>
+  <rect x="35" y="20" width="50" height="15" rx="6" fill="#FFC93C"/><rect x="35" y="30" width="50" height="5" rx="2" fill="#E8A91F"/>
+  <rect x="39" y="34" width="42" height="7" rx="3" fill="#E4E1FF"/><rect x="27" y="39" width="66" height="63" rx="20" fill="#FFFFFF"/>
+  <g clip-path="url(#jc${id})"><g id="fill${id}"><path d="M-40 74 Q-23 67 -6 74 T27 74 T60 74 T93 74 T126 74 V140 H-40 Z" fill="#FFD25E"/></g></g>
+  <rect x="34" y="47" width="5" height="20" rx="2.5" fill="#E9E7FF"/>
+  <circle cx="50" cy="56" r="4.2" fill="#1E1B4B"/><circle cx="70" cy="56" r="4.2" fill="#1E1B4B"/>
+  <circle cx="44" cy="64" r="3.6" fill="#FFB8C6"/><circle cx="76" cy="64" r="3.6" fill="#FFB8C6"/>
+  <path d="M53 63 Q60 70 67 63" stroke="#1E1B4B" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
+}
+// level 0 = empty, 1 = full; wave drifts with t
+function setJar(id, level, t) {
+  const y = 28 * (1 - level) - 16 * level;            // wave sits at 74: 0 → jar bottom, 1 → near the lid
+  $('fill' + id).setAttribute('transform', `translate(${-((t * 22) % 33)} ${y})`);
+}
+const miniJar = `<svg width="40" height="40" viewBox="0 0 120 120"><rect x="35" y="20" width="50" height="15" rx="6" fill="#FFC93C"/><rect x="27" y="39" width="66" height="63" rx="20" fill="#fff"/><path d="M27 74 Q43 67 60 74 T93 74 V82 A20 20 0 0 1 73 102 H47 A20 20 0 0 1 27 82 Z" fill="#FFD25E"/><circle cx="50" cy="56" r="5" fill="#1E1B4B"/><circle cx="70" cy="56" r="5" fill="#1E1B4B"/></svg>`;
+const brand = `<div class="brand"><div class="ic">${miniJar}</div>stocky</div>`;
+function packSVG() {
+  return `<svg width="250" height="330" viewBox="0 0 250 330">
+    <path d="M30 40 L50 14 H200 L220 40 Z" fill="#E8D3A8"/>
+    <path d="M30 40 H220 L232 300 Q234 322 212 322 H38 Q16 322 18 300 Z" fill="#F7EBD3"/>
+    <path d="M44 14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14" stroke="#D7BF91" stroke-width="5" fill="none"/>
+    <rect x="34" y="120" width="182" height="120" rx="22" fill="#FFC93C"/>
+    <text x="125" y="178" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="54" fill="#5A3A00">ATTA</text>
+    <text x="125" y="222" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="32" fill="#7A5300">5 kg</text>
+    <text x="125" y="96" text-anchor="middle" font-size="52">🌾</text></svg>`;
+}
+['pk0', 'pk1', 'pk2'].forEach(id => $(id).innerHTML = packSVG());
+$('bigJar').innerHTML = jarSVG('D');
+$('ctaJar').innerHTML = jarSVG('J');
+
+/* ---------- phone screens ---------- */
+const scr = (id, html, host = 'screen1') => { const d = document.createElement('div'); d.className = 'scr'; d.id = id; d.innerHTML = html; $(host).appendChild(d); return d; };
+
+const TILES = [['🌾', 'Atta'], ['🥛', 'Milk'], ['🧅', 'Onions'], ['🍅', 'Tomatoes'], ['🫘', 'Toor dal'], ['🍚', 'Rice'],
+  ['🥚', 'Eggs'], ['🥣', 'Curd'], ['🧈', 'Ghee'], ['🍵', 'Tea'], ['🥔', 'Potatoes'], ['🧀', 'Paneer']];
+scr('scE', `${brand}<div class="h1">Add what you have</div><div class="sub">Tap everything in your kitchen</div>
+  <div class="grid">${TILES.map(([e, n], i) => `<div class="tile" id="tl${i}"><span class="emoji">${e}</span>${n}<div class="ck">✓</div></div>`).join('')}</div>
+  <div class="abs" id="pasteSheet" style="left:0; right:0; bottom:0; height:980px; background:#fff; border-radius:56px 56px 0 0; padding:40px 44px;
+       box-shadow:0 -20px 60px rgba(0,0,0,.12); transform:translateY(100%)">
+    <div style="width:90px; height:10px; border-radius:5px; background:#D1D1D6; margin:0 auto 28px"></div>
+    <div class="nun" style="font-weight:900; font-size:50px">Paste a list</div>
+    <div id="bubble" style="margin-top:24px; background:#D9FDD3; border-radius:32px 32px 32px 8px; padding:26px 32px; font-size:34px; line-height:1.45; width:420px">
+      2 kg atta<br>1 L doodh<br>1 kg pyaz<br>dahi 500 g</div>
+    <div class="card" style="margin-top:26px; background:var(--shelf)">
+      ${[['🌾', 'Atta', '2 kg'], ['🥛', 'Milk', '1 L · from "doodh"'], ['🧅', 'Onions', '1 kg · from "pyaz"'], ['🥣', 'Curd', '500 g · from "dahi"']]
+        .map(([e, n, q], i) => `<div class="row" id="pr${i}" style="padding:16px 22px; opacity:0"><span class="emoji" style="font-size:46px">${e}</span>
+        <div><div class="nm" style="font-size:33px">${n}</div><div class="mt" style="color:var(--ink2); font-size:25px">${q}</div></div>
+        <div class="pill" style="background:var(--green-tint); color:var(--green)">✓</div></div>`).join('')}
+    </div>
+  </div>`);
+
+const LOW = [['🥛', 'Milk', '#EAF2FF', 3, 0], ['🧅', 'Onions', '#E9F6EC', 4, 1], ['🫘', 'Toor dal', '#FFF3D9', 4, 1],
+  ['🥣', 'Curd', '#EAF2FF', 5, 2], ['🍅', 'Tomatoes', '#E9F6EC', 5, 2], ['🥚', 'Eggs', '#EAF2FF', 6, 2]];
+scr('scF', `${brand}<div class="h1">Pantry</div>
+  <div class="nun" style="display:flex; align-items:center; gap:16px; font-weight:900; font-size:46px; margin:34px 0 20px">Running low
+    <span style="background:var(--honey); color:#5A3A00; border-radius:999px; font-size:32px; padding:4px 20px">6</span></div>
+  <div class="card">${LOW.map(([e, n, bg], i) => `<div class="row"><div class="ei emoji" style="background:${bg}">${e}</div>
+    <div><div class="nm">${n}</div><div class="mt" id="lw${i}"></div></div>
+    <div class="pill" id="lp${i}" style="background:var(--mist); color:var(--indigo-text)">+ List</div></div>`).join('')}</div>
+  <div class="abs" id="notif" style="left:24px; right:24px; top:24px; background:rgba(255,255,255,.97); border-radius:40px; padding:26px 30px;
+       box-shadow:0 24px 60px rgba(0,0,0,.18); display:flex; gap:22px; transform:translateY(-130%)">
+    <div class="ic" style="width:76px; height:76px; border-radius:20px; background:var(--indigo); display:flex; align-items:center; justify-content:center; flex:none">${miniJar.replace(/40/g, '56')}</div>
+    <div><div style="font-size:26px; color:var(--ink3); font-weight:600">stocky · 6:00 pm</div>
+      <div style="font-size:33px; font-weight:700; margin-top:4px">Milk and onions are running low</div>
+      <div style="font-size:30px; color:var(--ink2); margin-top:2px">Add them to your list?</div></div>
+  </div>`);
+
+scr('scG', `${brand}
+  <div style="display:flex; flex-direction:column; align-items:center; margin-top:34px">
+    <div class="emoji" style="width:170px; height:170px; border-radius:46px; background:#FFF3D9; display:flex; align-items:center; justify-content:center; font-size:100px">🫘</div>
+    <div class="nun" style="font-weight:900; font-size:72px; margin-top:20px">Toor dal</div>
+    <div style="font-size:30px; color:var(--ink2)">1 kg pack · updated today</div></div>
+  <div class="card" style="margin-top:30px; padding:34px; display:flex; align-items:center; gap:34px">
+    <svg width="190" height="190" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="#ECECF1" stroke-width="10" fill="none"/>
+      <circle id="ring" cx="50" cy="50" r="42" stroke="#F2555A" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="230" transform="rotate(-90 50 50)"/>
+      <text id="ringN" x="50" y="56" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="34">1</text>
+      <text x="50" y="74" text-anchor="middle" font-size="10" fill="#6B6B72">day left</text></svg>
+    <div><div id="gStatus" style="font-size:38px; font-weight:700; color:var(--red)">Runs out tomorrow</div>
+      <div id="gLeft" style="font-size:29px; color:var(--ink2); margin-top:6px">About 180 g left</div></div></div>
+  <div class="card" style="margin-top:24px; padding:30px">
+    <div style="font-size:36px; font-weight:700">How much is left?</div>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:22px">
+      <div class="seg">Full</div><div class="seg">About ¾</div><div class="seg">Half</div>
+      <div class="seg">About ¼</div><div class="seg" style="background:var(--amber-tint); color:var(--amber)">Almost out</div>
+      <div class="seg" id="finBtn" style="background:var(--red-tint); color:var(--red)">Finished</div></div></div>
+  <div class="card" id="lastsRow" style="margin-top:24px; padding:30px 30px; display:flex; align-items:center">
+    <div style="font-size:34px">A full pack lasts</div>
+    <div class="nun" style="margin-left:auto; font-weight:900; font-size:44px; position:relative; width:170px; height:56px; text-align:right">
+      <span id="d8" class="abs" style="right:0; top:0">8 days</span><span id="d6" class="abs" style="right:0; top:0; color:var(--indigo-text); opacity:0">6 days</span></div></div>
+  <div class="abs" id="learnChip" style="left:0; right:0; margin:auto; width:max-content; bottom:70px; background:var(--indigo); color:#fff;
+       border-radius:999px; padding:22px 36px; font-size:32px; font-weight:700; opacity:0">✨ Learned from your home</div>`);
+
+function listHTML(pfx) {
+  const it = (e, n, q, extra = '') => `<div class="row" ${extra}><div class="box" id="${pfx}b${n}"></div><span class="emoji" style="font-size:48px">${e}</span>
+    <div><div class="nm" id="${pfx}n${n}" style="font-size:36px">${n}</div><div class="mt" style="color:var(--ink2); font-weight:500">${q}</div></div></div>`;
+  return `${brand}<div class="h1">Shopping list</div>
+    <div class="sub" style="display:flex; align-items:center; gap:10px">Our home · 4 people</div>
+    <div class="aisle">VEGGIES</div><div class="card">${it('🧅', 'Onions', '1 kg')}${it('🍅', 'Tomatoes', '500 g')}</div>
+    <div class="aisle">DAIRY</div><div class="card" style="overflow:hidden">${it('🥛', 'Milk', '1 L')}${it('🥣', 'Curd', '500 g')}
+      <div id="${pfx}paneer" style="height:0; overflow:hidden">${it('🧀', 'Paneer', '200 g · just added', `style="background:#FFF6E5"`)}</div></div>
+    <div class="aisle">STAPLES</div><div class="card">${it('🫘', 'Toor dal', '1 kg')}${it('🥚', 'Eggs', '12')}</div>`;
+}
+scr('scH', listHTML('h'));
+scr('scH2', listHTML('r') + `<div class="abs" id="toast" style="left:30px; right:30px; top:30px; background:var(--ink); color:#fff; border-radius:30px;
+    padding:24px 30px; font-size:32px; font-weight:600; transform:translateY(-150%)">Priya added Paneer</div>`, 'screen2');
+scr('scI', listHTML('i') + `<div class="abs btn" id="doneBtn" style="left:44px; right:44px; bottom:90px">Done shopping</div>
+  <div class="abs" id="restock" style="inset:0; background:rgba(91,79,233,.96); display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0">
+    <svg id="miniJar" width="340" height="340" viewBox="0 0 120 120"></svg>
+    <div class="nun" style="color:#fff; font-weight:900; font-size:64px; margin-top:20px">Pantry restocked</div>
+    <div style="color:#E4E1FF; font-size:36px; margin-top:10px">6 items back to full</div></div>`);
+$('miniJar').innerHTML = jarSVG('I');
+
+/* ---------- captions ---------- */
+let capLine = -1;
+function caption(t, theme) {
+  const k = TL.findLastIndex(l => t >= l[0].s - 0.18);
+  const cap = $('cap');
+  if (k !== capLine) { capLine = k; cap.innerHTML = k < 0 ? '' : TL[k].map(w => `<span>${w.w.replace(/\.\.\./g, '…')}</span>`).join(''); }
+  if (k < 0) return;
+  const spans = cap.children, line = TL[k];
+  const fade = k === 9 ? 0 : 1 - ease(p(t, (TL[k + 1]?.[0].s ?? END) - 0.3, 0.2));
+  cap.style.opacity = k === 9 ? 0 : fade;
+  line.forEach((w, i) => {
+    const a = out(p(t, w.s - 0.06, 0.16));
+    const cur = t >= w.s - 0.06 && t < (line[i + 1]?.s ?? w.e + 0.3) - 0.06;
+    spans[i].style.opacity = a;
+    spans[i].style.transform = `translateY(${(1 - a) * 18}px)`;
+    spans[i].style.color = cur ? theme.hi : theme.fg;
+  });
+}
+
+/* ---------- frame ---------- */
+window.render = function (t) {
+  const s1 = S(1), s2 = S(2), s3 = S(3), s9 = S(9);
+  const phoneIn = W(3, 'phone') - 0.35;
+
+  // backgrounds
+  st($('bgRed'), win(t, s1 - 0.2, s2 - 0.1));
+  st($('bgIndigo'), ease(p(t, s3 - 0.35, 0.35)));
+
+  // A — the third atta pack arrives, then the tag
+  st($('sA'), t < s1 ? 1 : 1 - ease(p(t, s1 - 0.25, 0.3)));
+  const arrive = out(p(t, W(0, 'bought') - 0.1, 0.55));
+  $('pk2').style.transform = `translate(${(1 - arrive) * 520}px, ${-(1 - arrive) * 160}px) rotate(${(1 - arrive) * 14}deg)`;
+  $('pk2').style.opacity = arrive;
+  ['pk0', 'pk1'].forEach((id, i) => {
+    const hl = out(p(t, W(0, 'two') + i * 0.12, 0.25));
+    $(id).style.filter = `drop-shadow(0 0 ${hl * 26}px rgba(217,48,54,${hl * .55}))`;
+  });
+  const tg = out(p(t, W(0, 'home'), 0.3));
+  st($('tagA'), tg, `scale(${1.12 - 0.12 * tg})`);
+
+  // B — milk drains, "ran out" again and again
+  st($('sB'), win(t, s1 - 0.2, s2 - 0.1));
+  const drain = ease(p(t, W(1, 'milk'), 0.9));
+  const lvl = 80 + drain * 240;
+  $('milk').setAttribute('y', lvl); $('milkTop').setAttribute('y', lvl);
+  const rb = out(p(t, W(1, 'finished'), 0.3));
+  st($('tagB0'), rb, `rotate(-4deg) scale(${1.15 - 0.15 * rb})`);
+  [...$('againRow').children].forEach((c, i) => { const a = out(p(t, W(1, 'again') - 0.1 + i * 0.16, 0.25)); st(c, a, `translateY(${(1 - a) * 20}px)`); });
+
+  // C — too much vs none
+  st($('sC'), win(t, s2 - 0.1, s3 - 0.15));
+  const cl = out(p(t, W(2, 'too'), 0.4)), cr = out(p(t, W(2, 'none'), 0.4));
+  st($('cLeft'), cl, `translateY(${(1 - cl) * 60}px)`);
+  st($('cRight'), cr, `translateY(${(1 - cr) * 60}px)`);
+
+  // D — jar fills, wordmark, then rises away for the phone
+  const dOut = ease(p(t, phoneIn - 0.1, 0.45));
+  st($('sD'), ease(p(t, s3 - 0.3, 0.35)) * (1 - dOut), `translateY(${-dOut * 120}px)`);
+  setJar('D', ease(p(t, W(3, 'meet') - 0.1, 1.1)), t);
+  const wd = out(p(t, W(3, 'stocky'), 0.4));
+  st($('wordD'), wd, `translateY(${(1 - wd) * 30}px)`);
+
+  // phone in / out, split for family scene
+  const s7 = S(7) - 0.15, s8 = S(8) - 0.15;
+  const pin = out(p(t, phoneIn, 0.6)), pout = ease(p(t, s9 - 0.2, 0.5));
+  const split = ease(p(t, s7, 0.5)) * (1 - ease(p(t, s8 - 0.05, 0.5)));
+  const ph = $('phone');
+  ph.style.opacity = pin * (1 - pout);
+  ph.style.transform = `translate(${-split * 255}px, ${(1 - pin) * 1300 + pout * 600}px) scale(${1 - split * 0.4})`;
+  st($('phone2'), split, `translate(${255 * split + (1 - split) * 400}px, 0) scale(0.6)`);
+  st($('names'), ease(p(t, s7 + 0.3, 0.4)) * (1 - ease(p(t, s8 - 0.2, 0.3))));
+
+  // screens
+  const sE = [phoneIn, S(5) - 0.15], sF = [S(5) - 0.15, S(6) - 0.15], sG = [S(6) - 0.15, s7], sH = [s7, s8], sI = [s8, s9 + 1];
+  const swap = (id, [a, b], first) => {
+    const i = first ? 1 : out(p(t, a, 0.35)), o = ease(p(t, b - 0.05, 0.3));
+    st($(id), Math.min(i, 1 - o), `translateX(${(1 - i) * 80 - o * 80}px)`);
+  };
+  swap('scE', sE, true); swap('scF', sF); swap('scG', sG); swap('scH', sH); swap('scI', sI);
+  $('scH2').style.opacity = 1;
+
+  // E — tiles tapped, then a pasted list
+  const tapA = S(4) + 0.05, tapB = W(4, 'or');
+  const order = [0, 1, 2, 4, 3, 7, 6, 5];
+  order.forEach((ti, n) => {
+    const tt = tapA + n * (tapB - tapA) / order.length;
+    const on = out(p(t, tt, 0.18));
+    const el = $('tl' + ti);
+    el.style.borderColor = on ? `rgba(91,79,233,${on})` : 'transparent';
+    el.style.background = on > .5 ? 'var(--mist)' : '#fff';
+    el.style.transform = `scale(${1 - 0.05 * Math.sin(Math.PI * p(t, tt - 0.05, 0.22))})`;
+    el.querySelector('.ck').style.opacity = on;
+  });
+  const sheet = ease(p(t, W(4, 'paste') - 0.1, 0.45));
+  $('pasteSheet').style.transform = `translateY(${(1 - sheet) * 100}%)`;
+  [0, 1, 2, 3].forEach(i => { const a = out(p(t, W(4, 'list') + 0.1 + i * 0.14, 0.25)); st($('pr' + i), a, `translateX(${(1 - a) * 30}px)`); });
+
+  // F — run-out countdown, then the 6 pm reminder
+  LOW.forEach(([, , , from, to], i) => {
+    const d = Math.round(from - (from - to) * ease(p(t, S(5) + 0.1 + i * 0.08, 1.6)));
+    const el = $('lw' + i);
+    el.textContent = d === 0 ? 'Runs out today' : `~${d} day${d > 1 ? 's' : ''} left`;
+    el.style.color = d <= 1 ? 'var(--red)' : d <= 2 ? 'var(--amber)' : 'var(--green)';
+  });
+  const nt = ease(p(t, W(5, 'warns') - 0.15, 0.45));
+  $('notif').style.transform = `translateY(${-(1 - nt) * 130}%)`;
+  [0, 1].forEach(i => {
+    const on = t > W(5, 'first') + 0.1 + i * 0.15;
+    const el = $('lp' + i);
+    el.textContent = on ? '✓ On list' : '+ List';
+    el.style.background = on ? 'var(--green-tint)' : 'var(--mist)';
+    el.style.color = on ? 'var(--green)' : 'var(--indigo-text)';
+  });
+
+  // G — tap Finished, estimate moves 8 → 6 days
+  const fin = W(6, 'finished');
+  const press = p(t, fin - 0.05, 0.2), done = t > fin + 0.1;
+  const fb = $('finBtn');
+  fb.style.transform = `scale(${1 - 0.06 * Math.sin(Math.PI * press)})`;
+  fb.style.background = done ? 'var(--red)' : 'var(--red-tint)';
+  fb.style.color = done ? '#fff' : 'var(--red)';
+  $('ring').setAttribute('stroke-dashoffset', 230 + 34 * ease(p(t, fin + 0.1, 0.4)));
+  $('ringN').textContent = done ? '0' : '1';
+  $('gStatus').textContent = done ? 'Finished · on the list' : 'Runs out tomorrow';
+  $('gLeft').textContent = done ? 'Restock when you shop' : 'About 180 g left';
+  const lr = ease(p(t, W(6, 'learns'), 0.5));
+  st($('d8'), 1 - lr, `translateY(${-lr * 30}px)`);
+  st($('d6'), lr, `translateY(${(1 - lr) * 30}px)`);
+  $('lastsRow').style.background = `rgba(238,237,253,${lr})`;
+  const lc = out(p(t, W(6, 'fast'), 0.35));
+  st($('learnChip'), lc, `translateY(${(1 - lc) * 30}px)`);
+
+  // H — Priya adds paneer, it shows up on Rohan's phone
+  const addL = S(7) + 0.75, addR = addL + 0.55;
+  $('hpaneer').style.height = `${132 * ease(p(t, addL, 0.4))}px`;
+  $('rpaneer').style.height = `${132 * ease(p(t, addR, 0.4))}px`;
+  $('ipaneer').style.height = '132px';
+  $('toast').style.transform = `translateY(${-(1 - ease(p(t, addR, 0.4))) * 150}%)`;
+
+  // I — tick things off, Done shopping, restocked
+  const ticks = ['Onions', 'Tomatoes', 'Milk', 'Curd', 'Paneer', 'Toor dal'];
+  const tA = S(8) + 0.1, tB = W(8, 'and');
+  ticks.forEach((n, i) => {
+    const on = t > tA + i * (tB - tA) / ticks.length;
+    const b = $('ib' + n);
+    b.style.background = on ? 'var(--green)' : 'transparent';
+    b.style.borderColor = on ? 'var(--green)' : '#C7C7CC';
+    b.textContent = on ? '✓' : '';
+    $('in' + n).style.textDecoration = on ? 'line-through' : 'none';
+    $('in' + n).style.color = on ? 'var(--ink3)' : 'var(--ink)';
+  });
+  const db = p(t, W(8, 'pantry') - 0.25, 0.2);
+  $('doneBtn').style.transform = `scale(${1 - 0.05 * Math.sin(Math.PI * db)})`;
+  st($('restock'), ease(p(t, W(8, 'pantry'), 0.35)));
+  setJar('I', ease(p(t, W(8, 'restocks'), 1.0)), t);
+
+  // J — CTA
+  st($('sJ'), ease(p(t, s9 - 0.05, 0.4)));
+  setJar('J', 1, t);
+  const c1 = out(p(t, S(9), 0.35)), c2 = out(p(t, TL[9][3].s, 0.35)), c3 = out(p(t, W(9, 'get') - 0.1, 0.4));
+  st($('cta1'), c1, `translateY(${(1 - c1) * 30}px)`);
+  st($('cta2'), c2, `translateY(${(1 - c2) * 30}px)`);
+  st($('cta3'), c3, `translateY(${(1 - c3) * 30}px)`);
+  const cj = out(p(t, s9 - 0.05, 0.5));
+  st($('ctaJar'), cj, `translateY(${(1 - cj) * 40}px)`);
+  st($('ctaWord'), cj);
+
+  caption(t, t < s3 - 0.2 ? { fg: '#1C1C1E', hi: t >= s1 - 0.2 && t < s2 - 0.1 ? '#D93036' : '#5B4FE9' } : { fg: '#FFFFFF', hi: '#FFC93C' });
+};
+
+/* ---------- sound cues (app's own sounds) ---------- */
+window.CUES = (() => {
+  const c = [];
+  const tapA = S(4) + 0.05, tapB = W(4, 'or');
+  for (let n = 0; n < 8; n++) c.push({ t: tapA + n * (tapB - tapA) / 8, f: 'pop', v: 0.35 });
+  c.push({ t: W(0, 'bought') + 0.3, f: 'pop', v: 0.5 });
+  c.push({ t: W(1, 'finished'), f: 'sad', v: 0.45 });
+  c.push({ t: W(3, 'stocky'), f: 'chirp', v: 0.5 });
+  c.push({ t: W(5, 'warns'), f: 'chirp', v: 0.45 });
+  c.push({ t: W(6, 'finished') + 0.05, f: 'tick', v: 0.5 });
+  c.push({ t: S(7) + 1.3, f: 'pop', v: 0.4 });
+  const tA = S(8) + 0.1, tB = W(8, 'and');
+  for (let i = 0; i < 6; i++) c.push({ t: tA + i * (tB - tA) / 6, f: 'tick', v: 0.4 });
+  c.push({ t: W(8, 'pantry'), f: 'yay', v: 0.45 });
+  c.push({ t: W(9, 'get'), f: 'chirp', v: 0.4 });
+  return c;
+})();
+render(0);
+</script>
+</body>
+</html>

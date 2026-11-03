@@ -45,3 +45,8 @@ example
 # Local function secrets
 supabase/functions/.env
 phagan-2f33fabfe488.json
+store/reel/stocky-reel.mp4
+store/reel/audio/voiceover-raw.mp3
+.gitignore
+.gitignore
+.gitignore
