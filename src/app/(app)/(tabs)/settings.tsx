@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
 import { Linking, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { router } from 'expo-router';
@@ -13,6 +14,7 @@ import { Screen } from '@/components/screen';
 import { Segmented } from '@/components/segmented';
 import { Toggle } from '@/components/toggle';
 import { LINKS } from '@/constants/links';
+import { Motion } from '@/constants/motion';
 import { Radius } from '@/constants/theme';
 import { confirmDialog, notify } from '@/lib/confirm';
 import { feedback, setSounds, useSoundsOn } from '@/lib/feedback';
@@ -23,6 +25,7 @@ import { disableReminders, enableReminders, remindersSupported, useReminderPref 
 import { FREE_ITEM_LIMIT, planOf } from '@/lib/purchases';
 import { usePantry } from '@/providers/pantry';
 import { friendlyError, supabase } from '@/lib/supabase';
+import { openStoreListing, useStoreUpdate } from '@/lib/store-update';
 import { useSession } from '@/providers/session';
 import { makeStyles, setAppearance, useAppearance, useTheme } from '@/providers/theme';
 
@@ -35,6 +38,7 @@ export default function SettingsScreen() {
   const appearance = useAppearance();
   const plan = planOf(household);
   const soundsOn = useSoundsOn();
+  const storeUpdate = useStoreUpdate();
   const { items } = usePantry();
   const [blocked, setBlocked] = useState(false);
   // Optimistic values: the control shows your choice at once; these clear when the real state lands.
@@ -59,6 +63,22 @@ export default function SettingsScreen() {
   return (
     <Screen tabs>
       <Text style={Type.largeTitle}>Settings</Text>
+
+      {storeUpdate ? (
+        <Animated.View entering={Motion.rise} style={styles.update}>
+          <Mascot size={52} mood="excited" fill={0.95} tile />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[Type.headline, { color: '#FFFFFF' }]}>New update available</Text>
+            <Text style={[Type.footnote, { color: '#E4E1FF' }]}>Stocky {storeUpdate.version} is on the Play Store. Kindly download it.</Text>
+          </View>
+          <Button
+            title="Update"
+            variant="secondary"
+            style={{ height: 40, paddingHorizontal: 16, borderWidth: 0 }}
+            onPress={openStoreListing}
+          />
+        </Animated.View>
+      ) : null}
 
       <PressableScale
         pressedScale={0.98}
@@ -328,6 +348,7 @@ function SettingsRow({ label, detail, onPress, destructive, last }: { label: str
 
 const useStyles = makeStyles((Colors, Type) => ({
   invite: { backgroundColor: Colors.brand, borderRadius: 24, padding: 18, gap: 8 },
+  update: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.brand, borderRadius: Radius.card, padding: 14 },
   codeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
   code: {
     flex: 1,

@@ -5,6 +5,20 @@ import type { Unit } from '@/lib/units';
 // by hand is matched on keywords (English + common Hindi names). Runs on the phone, no AI.
 
 /** Aisle order: produce first (it's at the door), household stuff last. */
+/** One emoji per aisle: shopping-list headers and pantry shelves. */
+export const AISLE_EMOJI: Record<string, string> = {
+  veggies: '🥬',
+  fruits: '🍎',
+  dairy: '🥛',
+  staples: '🌾',
+  spices: '🌶️',
+  snacks: '🍪',
+  drinks: '🧃',
+  cleaning: '🧽',
+  personal: '🧴',
+  other: '🛒',
+};
+
 export const AISLE_ORDER = ['veggies', 'fruits', 'dairy', 'staples', 'spices', 'snacks', 'drinks', 'cleaning', 'personal', 'other'] as const;
 
 const KEYWORDS: Record<string, string[]> = {

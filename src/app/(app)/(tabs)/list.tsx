@@ -11,7 +11,7 @@ import { PressableScale } from '@/components/pressable-scale';
 import { Screen } from '@/components/screen';
 import { Duration, Ease, Motion, rollIn, rollOut } from '@/constants/motion';
 import { Radius } from '@/constants/theme';
-import { AISLE_ORDER, categoryOf, stepAmount, UNIT_DEFAULTS } from '@/lib/categorize';
+import { AISLE_EMOJI, AISLE_ORDER, categoryOf, stepAmount, UNIT_DEFAULTS } from '@/lib/categorize';
 import { CATEGORY_LABELS, useCatalog, type CatalogItem } from '@/lib/catalog';
 import { feedback } from '@/lib/feedback';
 import { haptic } from '@/lib/haptics';
@@ -24,19 +24,6 @@ import { formatAmount, type Unit } from '@/lib/units';
 import { usePantry } from '@/providers/pantry';
 import { useSession } from '@/providers/session';
 import { makeStyles, useTheme } from '@/providers/theme';
-
-const AISLE_EMOJI: Record<string, string> = {
-  veggies: '🥬',
-  fruits: '🍎',
-  dairy: '🥛',
-  staples: '🌾',
-  spices: '🌶️',
-  snacks: '🍪',
-  drinks: '🧃',
-  cleaning: '🧽',
-  personal: '🧴',
-  other: '🛒',
-};
 
 const MOVE = Motion.layout;
 const AnimatedPath = Animated.createAnimatedComponent(Path);

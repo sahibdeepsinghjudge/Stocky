@@ -32,6 +32,7 @@ export default function AppLayout() {
       <Stack screenOptions={{ headerShown: false, animation: 'ios_from_right', contentStyle: { backgroundColor: Colors.ground } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="item/[id]" options={{ gestureEnabled: true, fullScreenGestureEnabled: true }} />
+        <Stack.Screen name="shelf/[id]" options={{ gestureEnabled: true, fullScreenGestureEnabled: true }} />
         <Stack.Screen name="add" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.92], sheetCornerRadius: 28 }} />
         <Stack.Screen name="details" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.92], sheetCornerRadius: 28 }} />
         <Stack.Screen name="streak" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.92], sheetCornerRadius: 28 }} />

@@ -27,13 +27,18 @@ const TINTS: Record<string, string> = {
   personal: '#F8EEF7',
 };
 
+/** The soft background tile for an aisle, in the current scheme (null when the aisle has none). */
+export function categoryTint(category: string | null | undefined, scheme: 'light' | 'dark'): string | null {
+  return (category && (scheme === 'dark' ? DARK_TINTS : TINTS)[category]) || null;
+}
+
 type Props = { emoji: string | null; name: string; category?: string | null; size?: number };
 
 /** Emoji on a soft tile; falls back to the first letter for custom items. */
 export function ItemIcon({ emoji, name, category, size = 46 }: Props) {
   const { Colors, scheme } = useTheme();
   const styles = useStyles();
-  const bg = (category && (scheme === 'dark' ? DARK_TINTS : TINTS)[category]) || Colors.brandTint;
+  const bg = categoryTint(category, scheme) ?? Colors.brandTint;
   return (
     <View style={[styles.tile, { width: size, height: size, borderRadius: size * 0.3, backgroundColor: bg }]} importantForAccessibility="no-hide-descendants">
       {emoji ? (
