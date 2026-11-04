@@ -37,6 +37,7 @@ export default function AppLayout() {
         <Stack.Screen name="details" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.92], sheetCornerRadius: 28 }} />
         <Stack.Screen name="streak" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.92], sheetCornerRadius: 28 }} />
         <Stack.Screen name="unlock" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.92], sheetCornerRadius: 28 }} />
+        <Stack.Screen name="subscription" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.92], sheetCornerRadius: 28 }} />
       </Stack>
       <StreakCelebration />
     </PantryProvider>

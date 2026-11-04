@@ -136,7 +136,15 @@ export default function SettingsScreen() {
       </View>
 
       <Text style={styles.section}>Stocky</Text>
-      <View style={[styles.card, styles.plan]}>
+      <PressableScale
+        pressedScale={0.98}
+        onPress={() => {
+          haptic.tap();
+          router.push(plan.unlocked ? '/subscription' : '/unlock');
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={plan.unlocked ? 'Manage subscription' : 'See plans'}
+        style={[styles.card, styles.plan]}>
         <Mascot size={48} fill={plan.unlocked ? 0.95 : 0.4} tile />
         <View style={{ flex: 1 }}>
           <Text style={Type.headline}>{plan.lifetime ? 'Stocky Lifetime' : plan.unlocked ? 'Stocky Pro' : 'Free plan'}</Text>
@@ -148,14 +156,17 @@ export default function SettingsScreen() {
                 : `${Math.min(items.length, FREE_ITEM_LIMIT)} of ${FREE_ITEM_LIMIT} free items used.`}
           </Text>
         </View>
+        {/* A label, not a button: the whole card is the button (nested buttons break on web). */}
         {plan.unlocked ? (
           <View style={styles.active}>
-            <Text style={styles.activeText}>Active</Text>
+            <Text style={styles.activeText}>Manage</Text>
           </View>
         ) : (
-          <Button title="Upgrade" style={{ height: 40, paddingHorizontal: 16 }} onPress={() => router.push('/unlock')} />
+          <View style={styles.upgrade}>
+            <Text style={styles.upgradeText}>Upgrade</Text>
+          </View>
         )}
-      </View>
+      </PressableScale>
 
       <View style={[styles.card, styles.setting]}>
         {remindersSupported ? (
@@ -238,6 +249,7 @@ export default function SettingsScreen() {
             ).catch(() => notify('No email app', `Write to us at ${LINKS.supportEmail}`))
           }
         />
+        <SettingsRow label="Manage subscription" detail={plan.unlocked ? (plan.lifetime ? 'Lifetime' : 'Pro') : 'Free'} onPress={() => router.push('/subscription')} />
         <SettingsRow label="Privacy policy" onPress={() => WebBrowser.openBrowserAsync(LINKS.privacyPolicy)} last />
       </View>
 
@@ -378,6 +390,8 @@ const useStyles = makeStyles((Colors, Type) => ({
   plan: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
   active: { backgroundColor: Colors.plentyTint, paddingHorizontal: 10, height: 26, borderRadius: 13, justifyContent: 'center' },
   activeText: { fontSize: 13, fontWeight: '700', color: Colors.plenty },
+  upgrade: { backgroundColor: Colors.brand, paddingHorizontal: 16, height: 36, borderRadius: 18, justifyContent: 'center' },
+  upgradeText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
   member: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.hairline },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 16 },

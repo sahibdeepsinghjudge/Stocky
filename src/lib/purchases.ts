@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import Purchases, { type PurchasesPackage } from 'react-native-purchases';
 
 import { supabase } from '@/lib/supabase';
@@ -119,3 +119,42 @@ export async function refreshSubscription(home: HomePlan & { unlocked_by: string
 
 /** True for the database's "15 items" refusal (see enforce_free_limit). */
 export const isFreeLimitError = (e: unknown) => /FREE_LIMIT/.test(e instanceof Error ? e.message : String((e as { message?: string })?.message ?? ''));
+
+export type SubscriptionDetails = {
+  /** 'monthly' | 'yearly' | 'lifetime', when the store tells us (only on the buyer's account). */
+  kind: 'monthly' | 'yearly' | 'lifetime' | null;
+  /** False once the buyer has cancelled: access continues until the end date, then stops. */
+  willRenew: boolean;
+  billingIssue: boolean;
+  /** The store's own page for changing or cancelling (Google Play subscriptions on Android). */
+  managementURL: string | null;
+  productId: string | null;
+};
+
+const PLAY_SUBSCRIPTIONS = 'https://play.google.com/store/account/subscriptions';
+
+/** This person's own Stocky purchase as the store sees it, or null if they haven't bought one. */
+export async function getSubscriptionDetails(): Promise<SubscriptionDetails | null> {
+  if (!apiKey || !configuredFor) return null;
+  const info = await Purchases.getCustomerInfo();
+  const active = Object.values(info.entitlements.active);
+  const ent = info.entitlements.active.stocky_pro ?? active[0];
+  if (!ent) return null;
+  const id = `${ent.productIdentifier} ${ent.productPlanIdentifier ?? ''}`.toLowerCase();
+  const kind = !ent.expirationDate ? 'lifetime' : /year|annual/.test(id) ? 'yearly' : /month/.test(id) ? 'monthly' : null;
+  const sku = ent.productIdentifier.split(':')[0];
+  return {
+    kind,
+    willRenew: ent.willRenew,
+    billingIssue: !!ent.billingIssueDetectedAt,
+    // Fall back to Play's subscriptions page, opened straight at this subscription.
+    managementURL: info.managementURL ?? (Platform.OS === 'android' && kind !== 'lifetime' ? `${PLAY_SUBSCRIPTIONS}?sku=${encodeURIComponent(sku)}&package=com.stocky.home` : null),
+    productId: ent.productIdentifier,
+  };
+}
+
+/** Opens the store's manage / cancel page for a subscription. */
+export async function openManageSubscription(details: SubscriptionDetails | null) {
+  if (Platform.OS === 'ios' && apiKey) return Purchases.showManageSubscriptions();
+  await Linking.openURL(details?.managementURL ?? `${PLAY_SUBSCRIPTIONS}?package=com.stocky.home`);
+}

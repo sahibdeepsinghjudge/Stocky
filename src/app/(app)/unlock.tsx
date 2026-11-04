@@ -25,13 +25,21 @@ export default function UnlockSheet() {
 
   if (plan.unlocked) {
     return (
-      <Screen sheet header={header} footer={<Button title="Back to Stocky" onPress={() => router.back()} />}>
+      <Screen
+        sheet
+        header={header}
+        footer={
+          <>
+            <Button title="Back to Stocky" onPress={() => router.back()} />
+            <Button title="Manage subscription" variant="plain" onPress={() => router.replace('/subscription')} />
+          </>
+        }>
         <View style={styles.center}>
           <Mascot size={130} mood="excited" fill={0.95} tile />
           <Text style={[Type.largeTitle, { textAlign: 'center' }]}>{plan.lifetime ? 'Stocky is yours for life' : "You're on Stocky Pro"}</Text>
           <Text style={[Type.callout, { textAlign: 'center' }]}>
             Unlocked for everyone in {household?.name}
-            {plan.until ? ` until ${plan.until.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} (renews automatically)` : ''}. Thank you for supporting Stocky!
+            {plan.until ? ` until ${plan.until.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} (renews automatically, cancel anytime)` : ''}. Thank you for supporting Stocky!
           </Text>
         </View>
       </Screen>
