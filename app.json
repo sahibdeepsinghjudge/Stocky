@@ -2,7 +2,7 @@
   "expo": {
     "name": "Stocky",
     "slug": "stocky",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "stocky",
@@ -88,6 +88,12 @@
         "projectId": "c350f938-c395-4650-b2df-f678fe4cf8c7"
       }
     },
-    "owner": "sahibdeep_jwd"
+    "owner": "sahibdeep_jwd",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/c350f938-c395-4650-b2df-f678fe4cf8c7"
+    }
   }
 }
