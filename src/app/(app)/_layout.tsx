@@ -29,7 +29,7 @@ export default function AppLayout() {
   return (
     <PantryProvider householdId={household.id} pausedAt={household.paused_at}>
       <Reminders lowAlertDays={household.low_alert_days} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.ground } }}>
+      <Stack screenOptions={{ headerShown: false, animation: 'ios_from_right', contentStyle: { backgroundColor: Colors.ground } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="item/[id]" options={{ gestureEnabled: true, fullScreenGestureEnabled: true }} />
         <Stack.Screen name="add" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.92], sheetCornerRadius: 28 }} />

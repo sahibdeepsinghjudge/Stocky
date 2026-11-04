@@ -271,7 +271,7 @@ export default function ShoppingListScreen() {
   );
 
   return (
-    <Screen footer={inCart.length ? <Button title={`Done shopping · restock ${inCart.length}`} onPress={finish} loading={finishing} /> : undefined}>
+    <Screen tabs footer={inCart.length ? <Button title={`Done shopping · restock ${inCart.length}`} onPress={finish} loading={finishing} /> : undefined}>
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
           <Text style={styles.kicker}>{rows.length ? `${toBuy.length} to buy · ${inCart.length} in cart` : household.name}</Text>

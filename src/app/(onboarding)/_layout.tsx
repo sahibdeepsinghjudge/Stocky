@@ -14,7 +14,7 @@ export default function OnboardingLayout() {
   const ordered = [resumeAt, ...STEPS.filter((s) => s !== resumeAt)];
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.ground } }}>
+    <Stack screenOptions={{ headerShown: false, animation: 'ios_from_right', contentStyle: { backgroundColor: Colors.ground } }}>
       {ordered.map((name) => (
         // Once the home exists there's no going back to create/join it.
         <Stack.Screen key={name} name={name} options={{ gestureEnabled: !['plan', 'invite', 'ready'].includes(name) }} />

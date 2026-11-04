@@ -10,6 +10,7 @@ import { Button } from '@/components/button';
 import { PressableScale } from '@/components/pressable-scale';
 import { asVariant, Mascot } from '@/components/mascot';
 import { Screen } from '@/components/screen';
+import { Segmented } from '@/components/segmented';
 import { Toggle } from '@/components/toggle';
 import { LINKS } from '@/constants/links';
 import { Radius } from '@/constants/theme';
@@ -36,10 +37,27 @@ export default function SettingsScreen() {
   const soundsOn = useSoundsOn();
   const { items } = usePantry();
   const [blocked, setBlocked] = useState(false);
+  // Optimistic values: the control shows your choice at once; these clear when the real state lands.
+  const [remindersWanted, setRemindersWanted] = useState<boolean | null>(null);
+  const [lowDays, setLowDays] = useState<number | null>(null);
   if (!household) return null;
+  const lowAlertDays = lowDays ?? household.low_alert_days;
+
+  const changeLowDays = async (n: number) => {
+    setLowDays(n);
+    const { error } = await supabase.from('households').update({ low_alert_days: n }).eq('id', household.id);
+    if (error) {
+      setLowDays(null); // Slides back to what everyone at home still has.
+      haptic.error();
+      notify("Couldn't save that", friendlyError(error));
+      return;
+    }
+    await refresh();
+    setLowDays(null);
+  };
 
   return (
-    <Screen>
+    <Screen tabs>
       <Text style={Type.largeTitle}>Settings</Text>
 
       <PressableScale
@@ -128,12 +146,22 @@ export default function SettingsScreen() {
                 <Text style={Type.footnote}>On this phone. At most one an evening.</Text>
               </View>
               <Toggle
-                value={reminders === 'on'}
+                value={remindersWanted ?? reminders === 'on'}
                 accessibilityLabel="Running-low reminders"
                 onValueChange={async (on) => {
                   haptic.select();
-                  if (!on) return disableReminders();
-                  setBlocked(!(await enableReminders()));
+                  setRemindersWanted(on);
+                  try {
+                    if (!on) {
+                      setBlocked(false);
+                      await disableReminders();
+                    } else {
+                      // The system may ask for permission; the switch already shows "on" meanwhile.
+                      setBlocked(!(await enableReminders()));
+                    }
+                  } finally {
+                    setRemindersWanted(null);
+                  }
                 }}
               />
             </View>
@@ -163,49 +191,19 @@ export default function SettingsScreen() {
 
       <View style={[styles.card, styles.setting]}>
         <Text style={Type.headline}>Appearance</Text>
-        <View style={styles.segment} accessibilityRole="radiogroup">
-          {(['system', 'light', 'dark'] as const).map((mode) => {
-            const on = appearance === mode;
-            return (
-              <Pressable
-                key={mode}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
-                onPress={() => {
-                  haptic.select();
-                  setAppearance(mode);
-                }}
-                style={[styles.segmentItem, on && styles.segmentOn]}>
-                <Text style={[styles.segmentText, on && { fontWeight: '700' }]}>{mode === 'system' ? 'Automatic' : mode === 'light' ? 'Light' : 'Dark'}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <Segmented
+          accessibilityLabel="Appearance"
+          options={APPEARANCE_OPTIONS}
+          value={appearance}
+          // Switching light/dark redraws every screen, so let the thumb land first.
+          settleFirst
+          onChange={setAppearance}
+        />
       </View>
 
       <View style={[styles.card, styles.setting]}>
         <Text style={Type.headline}>Mark as running low when</Text>
-        <View style={styles.segment} accessibilityRole="radiogroup">
-          {[1, 2, 3].map((n) => {
-            const on = household.low_alert_days === n;
-            return (
-              <Pressable
-                key={n}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
-                onPress={async () => {
-                  if (on) return;
-                  haptic.select();
-                  const { error } = await supabase.from('households').update({ low_alert_days: n }).eq('id', household.id);
-                  if (error) haptic.error();
-                  else await refresh();
-                }}
-                style={[styles.segmentItem, on && styles.segmentOn]}>
-                <Text style={[styles.segmentText, on && { fontWeight: '700' }]}>{n === 1 ? '1 day left' : `${n} days left`}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <Segmented accessibilityLabel="Mark as running low when" options={LOW_DAY_OPTIONS} value={lowAlertDays} onChange={changeLowDays} />
         <Text style={Type.footnote}>Pick more days if you shop less often. Applies to everyone at home.</Text>
       </View>
 
@@ -289,6 +287,18 @@ export default function SettingsScreen() {
   );
 }
 
+const APPEARANCE_OPTIONS = [
+  { value: 'system', label: 'Automatic' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+] as const;
+
+const LOW_DAY_OPTIONS = [
+  { value: 1, label: '1 day left' },
+  { value: 2, label: '2 days left' },
+  { value: 3, label: '3 days left' },
+] as const;
+
 /** A tappable settings row with an optional detail and a chevron. */
 function SettingsRow({ label, detail, onPress, destructive, last }: { label: string; detail?: string; onPress: () => void; destructive?: boolean; last?: boolean }) {
   const { Colors, Type } = useTheme();
@@ -347,10 +357,6 @@ const useStyles = makeStyles((Colors, Type) => ({
   plan: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
   active: { backgroundColor: Colors.plentyTint, paddingHorizontal: 10, height: 26, borderRadius: 13, justifyContent: 'center' },
   activeText: { fontSize: 13, fontWeight: '700', color: Colors.plenty },
-  segment: { flexDirection: 'row', height: 38, borderRadius: 10, backgroundColor: Colors.field, padding: 2 },
-  segmentItem: { flex: 1, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  segmentOn: { backgroundColor: Colors.segmentOn },
-  segmentText: { fontSize: 14, color: Colors.ink },
   member: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.hairline },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 16 },

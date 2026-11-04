@@ -24,6 +24,7 @@ import { friendlyError } from '@/lib/supabase';
 import { isRunningLow, stockLabel, stockOf, tones, type PantryItem, type Stock } from '@/lib/stock';
 import { formatAmount } from '@/lib/units';
 import { addToList, listEntryFor } from '@/lib/shopping';
+import { useTabBarScroll, useTabBarSpace } from '@/lib/tab-bar';
 import { usePantry } from '@/providers/pantry';
 import { useSession } from '@/providers/session';
 import { makeStyles, useTheme } from '@/providers/theme';
@@ -42,6 +43,8 @@ export default function PantryScreen() {
   const [category, setCategory] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const lowAlert = household?.low_alert_days ?? 2;
+  const tabScroll = useTabBarScroll();
+  const tabSpace = useTabBarSpace();
 
   const rows = useMemo<Row[]>(() => {
     const byId = new Map(catalog.map((c) => [c.id, c]));
@@ -68,7 +71,6 @@ export default function PantryScreen() {
     setRefreshing(false);
   };
 
-  const [pausing, setPausing] = useState(false);
   const togglePause = async () => {
     const pause = pausedSince === null;
     if (
@@ -80,16 +82,14 @@ export default function PantryScreen() {
       }))
     )
       return;
-    setPausing(true);
+    // The banner and frozen stock show straight away; the home catches up in the background.
+    if (pause) haptic.select();
+    else feedback.yay();
     try {
       await setPaused(pause);
-      if (pause) haptic.select();
-      else feedback.yay();
     } catch (e) {
       haptic.error();
       notify("Couldn't change that", friendlyError(e));
-    } finally {
-      setPausing(false);
     }
   };
 
@@ -101,8 +101,9 @@ export default function PantryScreen() {
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
+        {...tabScroll}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.brand} />}
-        contentContainerStyle={styles.content}>
+        contentContainerStyle={[styles.content, { paddingBottom: tabSpace + 16 }]}>
         <View style={styles.header}>
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={Type.largeTitle}>Pantry</Text>
@@ -124,11 +125,10 @@ export default function PantryScreen() {
           {items.length ? (
             <PressableScale
               onPress={togglePause}
-              disabled={pausing}
               accessibilityRole="button"
               accessibilityLabel={pausedSince === null ? 'Pause usage' : 'Resume usage'}
               hitSlop={6}
-              style={[styles.pauseButton, pausedSince !== null && { backgroundColor: Colors.brandTint }, pausing && { opacity: 0.5 }]}>
+              style={[styles.pauseButton, pausedSince !== null && { backgroundColor: Colors.brandTint }]}>
               <Svg width={18} height={18} viewBox="0 0 24 24" fill={Colors.brandText} stroke="none">
                 {pausedSince === null ? <Path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <Path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />}
               </Svg>
@@ -160,8 +160,29 @@ export default function PantryScreen() {
                 Since {new Date(pausedSince).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}. Stock isn't going down and reminders are off.
               </Text>
             </View>
-            <Button title="Resume" onPress={togglePause} loading={pausing} style={styles.resume} />
+            <Button title="Resume" onPress={togglePause} style={styles.resume} />
           </Animated.View>
+        ) : null}
+
+        {/* Search sits up top, right under the paused banner, so it's the first thing you can reach. */}
+        {!loading && items.length > 0 ? (
+          <View style={styles.search}>
+            <Svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke={Colors.inkSecondary} strokeWidth={2.4} strokeLinecap="round">
+              <Circle cx={11} cy={11} r={7} />
+              <Path d="M20 20l-3.5-3.5" />
+            </Svg>
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search your pantry"
+              placeholderTextColor={Colors.inkSecondary}
+              returnKeyType="search"
+              clearButtonMode="while-editing"
+              accessibilityLabel="Search your pantry"
+              selectionColor={Colors.brand}
+              style={styles.searchInput}
+            />
+          </View>
         ) : null}
 
         {loading ? (
@@ -205,7 +226,7 @@ export default function PantryScreen() {
                   ))}
                 </View>
               </View>
-            ) : (
+            ) : q ? null : (
               <View style={styles.allGood}>
                 <Mascot size={52} mood="happy" fill={0.85} />
                 <View style={{ flex: 1 }}>
@@ -214,24 +235,6 @@ export default function PantryScreen() {
                 </View>
               </View>
             )}
-
-            <View style={styles.search}>
-              <Svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke={Colors.inkSecondary} strokeWidth={2.4} strokeLinecap="round">
-                <Circle cx={11} cy={11} r={7} />
-                <Path d="M20 20l-3.5-3.5" />
-              </Svg>
-              <TextInput
-                value={query}
-                onChangeText={setQuery}
-                placeholder="Search your pantry"
-                placeholderTextColor={Colors.inkSecondary}
-                returnKeyType="search"
-                clearButtonMode="while-editing"
-                accessibilityLabel="Search your pantry"
-                selectionColor={Colors.brand}
-                style={styles.searchInput}
-              />
-            </View>
 
             {categories.length > 1 ? (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.bleed}>
@@ -284,16 +287,21 @@ function ListButton({ row }: { row: Row }) {
   const styles = useStyles();
   const { list } = usePantry();
   const catalog = useCatalog();
-  const listed = list.rows.some((r) => r.pantry_item_id === row.item.id || (row.item.catalog_id && r.catalog_id === row.item.catalog_id));
+  // Shows "On list" the moment you tap; the save runs behind it and only undoes this if it fails.
+  const [pending, setPending] = useState(false);
+  const listed = pending || list.rows.some((r) => r.pantry_item_id === row.item.id || (row.item.catalog_id && r.catalog_id === row.item.catalog_id));
   return (
     <PressableScale
       disabled={listed}
       onPress={async () => {
+        setPending(true);
+        feedback.pop();
         try {
           list.upsertLocal(await addToList(row.item.household_id, listEntryFor(row.item, catalog.find((c) => c.id === row.item.catalog_id))));
-          feedback.pop();
-        } catch {
+        } catch (e) {
+          setPending(false);
           haptic.error();
+          notify("Couldn't add that", friendlyError(e));
         }
       }}
       accessibilityRole="button"

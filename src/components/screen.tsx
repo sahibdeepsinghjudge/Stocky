@@ -4,6 +4,7 @@ import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboa
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BrandBar } from '@/components/brand-bar';
+import { useTabBarScroll, useTabBarSpace } from '@/lib/tab-bar';
 import { makeStyles } from '@/providers/theme';
 
 type Props = {
@@ -20,16 +21,21 @@ type Props = {
   sheet?: boolean;
   /** Stretch content to the full height (for centred, input-free screens like Welcome). */
   fill?: boolean;
+  /** A tab screen: leaves room for the floating tab bar and tucks it away while scrolling down. */
+  tabs?: boolean;
 };
 
 /**
  * Every Stocky screen: brand bar, scrolling content that keeps the focused input
  * visible above the keyboard, and a primary action that sticks to the keyboard.
  */
-export function Screen({ children, footer, back, step, bare, header, sheet, fill }: Props) {
+export function Screen({ children, footer, back, step, bare, header, sheet, fill, tabs }: Props) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [footerHeight, setFooterHeight] = useState(0);
+  const tabSpace = useTabBarSpace();
+  const tabScroll = useTabBarScroll();
+  const barSpace = tabs ? tabSpace : 0;
 
   return (
     <View style={[styles.root, { paddingTop: sheet ? 0 : insets.top }]}>
@@ -42,14 +48,16 @@ export function Screen({ children, footer, back, step, bare, header, sheet, fill
         // instead of always scrolling by a keyboard's height into empty space.
         alwaysBounceVertical={false}
         overScrollMode="never"
-        contentContainerStyle={[styles.content, fill && styles.fill, { paddingBottom: footerHeight + 24 }]}>
+        {...(tabs ? tabScroll : null)}
+        contentContainerStyle={[styles.content, fill && styles.fill, { paddingBottom: footerHeight + barSpace + 24 }]}>
         {children}
       </KeyboardAwareScrollView>
       {footer ? (
-        <KeyboardStickyView style={styles.footerWrap} offset={{ closed: 0, opened: Math.max(insets.bottom - 12, 0) }}>
+        // On a tab screen the footer sits just above the floating bar (which hides with the keyboard).
+        <KeyboardStickyView style={styles.footerWrap} offset={{ closed: -barSpace, opened: tabs ? 0 : Math.max(insets.bottom - 12, 0) }}>
           <View
             onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
-            style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+            style={[styles.footer, tabs && styles.footerTabs, { paddingBottom: tabs ? 12 : Math.max(insets.bottom, 16) }]}>
             {footer}
           </View>
         </KeyboardStickyView>
@@ -64,4 +72,5 @@ const useStyles = makeStyles((Colors, Type) => ({
   fill: { flexGrow: 1 },
   footerWrap: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   footer: { paddingHorizontal: 20, paddingTop: 12, gap: 6, backgroundColor: Colors.ground },
+  footerTabs: { backgroundColor: 'transparent' },
 }));

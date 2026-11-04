@@ -37,8 +37,14 @@ export function PantryProvider({ householdId, pausedAt, children }: PropsWithChi
   const list = useLiveRows<ShoppingItem>('shopping_items', householdId);
   const { refresh: refreshAccount } = useSession();
   const [wallClock, setNow] = useState(() => Date.now());
-  const pausedSince = pausedAt ? new Date(pausedAt).getTime() : null;
-  const now = pausedSince === null ? wallClock : Math.min(wallClock, pausedSince);
+  // Pausing feels instant: this phone shows the new state while the server catches up.
+  // undefined = nothing pending; otherwise the paused-since time we expect the server to confirm.
+  const [pendingPause, setPendingPause] = useState<number | null | undefined>(undefined);
+  const serverPausedSince = pausedAt ? new Date(pausedAt).getTime() : null;
+  const pausedSince = pendingPause !== undefined ? pendingPause : serverPausedSince;
+  // While a resume is on its way, stock stays frozen until the server has moved every item's clock.
+  const frozenAt = pendingPause === null ? serverPausedSince : pausedSince;
+  const now = frozenAt === null ? wallClock : Math.min(wallClock, frozenAt);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
@@ -62,12 +68,18 @@ export function PantryProvider({ householdId, pausedAt, children }: PropsWithChi
   const refreshPantry = pantry.refresh;
   const setPaused = useCallback(
     async (paused: boolean) => {
-      const { error } = await supabase.rpc('set_usage_paused', { paused });
-      if (error) throw error;
-      // Resuming moved every item's clock on the server: load those before the home un-freezes.
-      await refreshPantry();
-      await refreshAccount();
-      setNow(Date.now());
+      const at = Date.now();
+      setPendingPause(paused ? at : null);
+      try {
+        const { error } = await supabase.rpc('set_usage_paused', { paused });
+        if (error) throw error;
+        // Resuming moved every item's clock on the server: load those, then let the server's state take over.
+        await refreshPantry();
+        await refreshAccount();
+        setNow(Date.now());
+      } finally {
+        setPendingPause(undefined);
+      }
     },
     [refreshPantry, refreshAccount],
   );

@@ -4,9 +4,12 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Text, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
+import { BootLoader } from '@/components/boot-loader';
 import { Button } from '@/components/button';
+import { DialogHost } from '@/components/dialog-host';
 import { Mascot } from '@/components/mascot';
 import { SafeAreaFix } from '@/components/safe-area-fix';
 import { setupPurchases } from '@/lib/purchases';
@@ -19,16 +22,19 @@ export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
 
   return (
-    <SafeAreaFix>
-      <ThemeProvider>
-        <KeyboardProvider>
-          <SessionProvider>
-            <ThemedStatusBar />
-            <RootNavigator fontsLoaded={fontsLoaded} />
-          </SessionProvider>
-        </KeyboardProvider>
-      </ThemeProvider>
-    </SafeAreaFix>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaFix>
+        <ThemeProvider>
+          <KeyboardProvider>
+            <SessionProvider>
+              <ThemedStatusBar />
+              <RootNavigator fontsLoaded={fontsLoaded} />
+              <DialogHost />
+            </SessionProvider>
+          </KeyboardProvider>
+        </ThemeProvider>
+      </SafeAreaFix>
+    </GestureHandlerRootView>
   );
 }
 
@@ -38,13 +44,9 @@ function ThemedStatusBar() {
 }
 
 function RootNavigator({ fontsLoaded }: { fontsLoaded: boolean }) {
-  const { Colors } = useTheme();
-  const { session, profile, household, role, loading, error, refresh, signOut } = useSession();
+  const { session, loading, error, refresh, signOut } = useSession();
   const ready = fontsLoaded && !loading;
-
-  useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
-  }, [ready]);
+  // The native splash is hidden by <BootLoader /> once it has taken over the screen.
 
   // Purchases belong to the signed-in Supabase user (onboarding sells the unlock too).
   const userId = session?.user.id;
@@ -52,11 +54,20 @@ function RootNavigator({ fontsLoaded }: { fontsLoaded: boolean }) {
     if (userId) setupPurchases(userId).catch(() => {});
   }, [userId]);
 
-  if (!ready) return null;
+  let content = null;
+  if (ready) content = session && error ? <AccountError message={error} onRetry={refresh} onSignOut={signOut} /> : <Routes />;
 
-  if (session && error) {
-    return <AccountError message={error} onRetry={refresh} onSignOut={signOut} />;
-  }
+  return (
+    <>
+      {content}
+      <BootLoader done={ready} fontsLoaded={fontsLoaded} />
+    </>
+  );
+}
+
+function Routes() {
+  const { Colors } = useTheme();
+  const { session, profile, household, role } = useSession();
 
   const signedIn = !!session;
   const onboarded = !!profile?.onboarded_at;
@@ -64,7 +75,8 @@ function RootNavigator({ fontsLoaded }: { fontsLoaded: boolean }) {
   const home: Href = !signedIn ? '/welcome' : !onboarded ? `/${onboardingStep(profile, household, role)}` : '/';
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.ground } }}>
+    // Moving between signed-out, onboarding and the app cross-fades rather than sliding.
+    <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: Colors.ground } }}>
       <Stack.Protected guard={!signedIn} redirectTo={home}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
