@@ -9,6 +9,7 @@ import { Stepper } from '@/components/stepper';
 import { TextField } from '@/components/text-field';
 import { Radius } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
+import { pendingInvite } from '@/lib/pending-invite';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { useSession } from '@/providers/session';
 import { makeStyles, useTheme } from '@/providers/theme';
@@ -45,8 +46,17 @@ function CreateHomeForm() {
       return;
     }
     haptic.success();
+    // Started from a friend's link: both homes get their extra items now. A failed claim
+    // (expired, bad code) never blocks setting up the home.
+    const invite = pendingInvite.get();
+    let referredBy: string | null = null;
+    if (invite?.kind === 'referral') {
+      const { data } = await supabase.rpc('claim_referral', { p_code: invite.code });
+      if (typeof data === 'string') referredBy = data;
+    }
+    pendingInvite.clear();
     // Navigate first: once the session knows about the home, this screen redirects away.
-    router.replace('/plan');
+    router.replace(referredBy ? { pathname: '/plan', params: { referredBy } } : '/plan');
     await refresh();
   };
 

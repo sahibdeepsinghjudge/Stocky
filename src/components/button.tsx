@@ -11,7 +11,8 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 type Props = {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'plain';
+  /** whatsapp: the green "send on WhatsApp" button, for invites and lists. */
+  variant?: 'primary' | 'secondary' | 'plain' | 'whatsapp';
   loading?: boolean;
   disabled?: boolean;
   style?: ViewStyle;
@@ -43,9 +44,9 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
       }}
       style={[styles.base, styles[variant], inactive && variant === 'primary' && styles.primaryDisabled, pressStyle, style]}>
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? '#FFFFFF' : Colors.brand} />
+        <ActivityIndicator color={variant === 'primary' || variant === 'whatsapp' ? '#FFFFFF' : Colors.brand} />
       ) : (
-        <Text style={[styles.text, variant !== 'primary' && styles.textAlt, disabled && variant !== 'primary' && styles.textDisabled]}>
+        <Text style={[styles.text, variant !== 'primary' && variant !== 'whatsapp' && styles.textAlt, disabled && variant !== 'primary' && styles.textDisabled]}>
           {title}
         </Text>
       )}
@@ -59,6 +60,8 @@ const useStyles = makeStyles((Colors, Type) => ({
   primaryDisabled: { backgroundColor: Colors.brandDisabled },
   secondary: { backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.border },
   plain: { backgroundColor: 'transparent', height: 44 },
+  // A deep WhatsApp-like green that keeps white text readable (4.5:1+).
+  whatsapp: { backgroundColor: '#15803D' },
   text: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
   textAlt: { color: Colors.brandText },
   textDisabled: { color: Colors.inkTertiary },

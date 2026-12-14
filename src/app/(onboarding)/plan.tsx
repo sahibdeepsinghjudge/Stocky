@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -6,7 +6,7 @@ import { MascotGuide } from '@/components/mascot-guide';
 import { Celebration } from '@/components/celebration';
 import { celebrationCopy, OfferFeatures, PlanPicker, planTerms, usePlanOffer } from '@/components/plan-offer';
 import { Screen } from '@/components/screen';
-import { FREE_ITEM_LIMIT } from '@/lib/purchases';
+import { freeLimitOf } from '@/lib/purchases';
 import { useSession } from '@/providers/session';
 import { makeStyles, useTheme } from '@/providers/theme';
 
@@ -18,6 +18,7 @@ export default function PlanScreen() {
   const { Colors, Type } = useTheme();
   const styles = useStyles();
   const { household, role } = useSession();
+  const { referredBy } = useLocalSearchParams<{ referredBy?: string }>();
   const next = role === 'owner' ? '/invite' : '/ready';
   const offer = usePlanOffer(() => router.replace(next));
   if (!household) return null;
@@ -29,17 +30,25 @@ export default function PlanScreen() {
       footer={
         <>
           <Button title={offer.cta} onPress={offer.buy} loading={offer.busy === 'buy'} disabled={!offer.canBuy || !!offer.busy} />
-          <Button title={`Start free with ${FREE_ITEM_LIMIT} items`} variant="plain" onPress={() => router.replace(next)} disabled={!!offer.busy} />
+          <Button title={`Start free with ${freeLimitOf(household)} items`} variant="plain" onPress={() => router.replace(next)} disabled={!!offer.busy} />
         </>
       }>
-      <MascotGuide mood="excited" fill={0.7} message={`${household.name} is ready! Pick a plan and I'll look after your whole kitchen.`} />
+      <MascotGuide
+        mood="excited"
+        fill={0.7}
+        message={
+          referredBy
+            ? `${household.name} is ready! Thanks to ${referredBy}, you start with ${freeLimitOf(household)} free items, and they got 5 extra too.`
+            : `${household.name} is ready! Pick a plan and I'll look after your whole kitchen.`
+        }
+      />
 
       <PlanPicker plans={offer.plans} selected={offer.selected} onSelect={offer.select} />
 
       <OfferFeatures />
 
       <Text style={[Type.footnote, { textAlign: 'center' }]}>{planTerms(offer.selected, household.name)}</Text>
-      <Text style={[Type.footnote, { textAlign: 'center' }]}>Not sure yet? Track up to {FREE_ITEM_LIMIT} items free and upgrade any time from Settings.</Text>
+      <Text style={[Type.footnote, { textAlign: 'center' }]}>Not sure yet? Track up to {freeLimitOf(household)} items free and upgrade any time from Settings.</Text>
       <Pressable onPress={offer.restore} disabled={!offer.available || !!offer.busy} hitSlop={8} style={{ alignSelf: 'center' }} accessibilityRole="button">
         <Text style={styles.restore}>{offer.busy === 'restore' ? 'Restoring…' : 'Already bought? Restore purchase'}</Text>
       </Pressable>

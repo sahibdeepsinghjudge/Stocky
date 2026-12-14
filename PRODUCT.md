@@ -35,7 +35,8 @@ What an ordinary shopping-list app can't truthfully claim:
 - Shared shopping list, auto-sorted into aisles, with suggestions for low items; "Done shopping" restocks the pantry.
 - "Is it finished?" prompts that feed the learning; home-wide pause for when everyone is away.
 - Streaks, sounds and haptics; mascot colour picked per person.
-- Free for up to 15 pantry items per home. Unlock is per home (everyone at home included) through monthly, yearly or lifetime plans via RevenueCat. Final store prices are not settled.
+- Growth: one-tap family invite links (WhatsApp first), a "Bring your family in" nudge, and "Give 5, get 5" friend referrals (both homes get 5 extra free items, referrer capped at +25). Shared shopping lists carry a referral link.
+- Free for up to 15 pantry items per home, plus any referral bonus. Unlock is per home (everyone at home included) through monthly, yearly or lifetime plans via RevenueCat. Final store prices are not settled.
 - Stack: Expo (SDK 58) + Supabase. Android and the Play Store come first; iOS and web come later.
 - One Stocky look on every platform (custom controls that look the same on Android, iOS and web), while still honouring each OS's system behaviour: Back gesture, safe areas and insets, Reduce Motion / Remove animations.
 - Open before launch: privacy-policy and account-deletion URLs and the support email (placeholders in `src/constants/links.ts`); custom SMTP for sign-in codes.

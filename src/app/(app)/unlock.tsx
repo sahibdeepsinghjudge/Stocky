@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { Wordmark } from '@/components/brand-bar';
 import { Button } from '@/components/button';
@@ -7,7 +7,7 @@ import { Mascot } from '@/components/mascot';
 import { Celebration } from '@/components/celebration';
 import { celebrationCopy, OfferFeatures, PlanPicker, planTerms, usePlanOffer } from '@/components/plan-offer';
 import { Screen } from '@/components/screen';
-import { FREE_ITEM_LIMIT, planOf } from '@/lib/purchases';
+import { freeLimitOf, planOf, REFERRAL_BONUS_CAP } from '@/lib/purchases';
 import { usePantry } from '@/providers/pantry';
 import { useSession } from '@/providers/session';
 import { makeStyles, useTheme } from '@/providers/theme';
@@ -61,7 +61,7 @@ export default function UnlockSheet() {
         <Wordmark size={28} />
         <Text style={[Type.largeTitle, { textAlign: 'center' }]}>Unlock Stocky</Text>
         <Text style={[Type.callout, { textAlign: 'center' }]}>
-          You're using {Math.min(items.length, FREE_ITEM_LIMIT)} of {FREE_ITEM_LIMIT} free items. One plan covers everyone at home.
+          You're using {Math.min(items.length, freeLimitOf(household))} of {freeLimitOf(household)} free items. One plan covers everyone at home.
         </Text>
       </View>
 
@@ -69,6 +69,16 @@ export default function UnlockSheet() {
       <OfferFeatures />
 
       <Text style={[Type.footnote, { textAlign: 'center' }]}>{planTerms(offer.selected, household?.name ?? 'your home')}</Text>
+      {household?.referral_code && household.bonus_items < REFERRAL_BONUS_CAP ? (
+        <Pressable onPress={() => router.replace('/refer')} accessibilityRole="button" style={styles.earn}>
+          <Text style={{ fontSize: 22 }}>🎁</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={Type.headline}>Not ready to pay?</Text>
+            <Text style={Type.footnote}>Invite a friend to Stocky. When they start their home, you both get 5 more free items.</Text>
+          </View>
+          <Text style={styles.earnLink}>Invite ›</Text>
+        </Pressable>
+      ) : null}
       {!offer.available && __DEV__ ? (
         <Text style={[Type.footnote, { textAlign: 'center' }]}>Dev: add RevenueCat keys to .env.local, or unlock locally with scripts/unlock-home.mjs.</Text>
       ) : null}
@@ -77,6 +87,8 @@ export default function UnlockSheet() {
   );
 }
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles((Colors) => ({
   center: { alignItems: 'center', gap: 10, paddingTop: 8 },
+  earn: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.card, borderRadius: 18, padding: 14 },
+  earnLink: { fontSize: 15, fontWeight: '700', color: Colors.brandText },
 }));

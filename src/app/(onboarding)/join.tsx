@@ -9,6 +9,7 @@ import { Screen } from '@/components/screen';
 import { Radius } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 import { cleanInviteCode, formatInviteCode } from '@/lib/invite';
+import { pendingInvite, useInvitePreview } from '@/lib/pending-invite';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { useSession } from '@/providers/session';
 import { makeStyles, useTheme } from '@/providers/theme';
@@ -25,7 +26,10 @@ function JoinHomeForm() {
   const { Colors, Type } = useTheme();
   const styles = useStyles();
   const { refresh } = useSession();
-  const [code, setCode] = useState('');
+  // Came through a family invite link: the code is already filled in.
+  const [code, setCode] = useState(() => (pendingInvite.get()?.kind === 'family' ? pendingInvite.get()!.code : ''));
+  const preview = useInvitePreview(code.length === 6 ? { kind: 'family', code } : null);
+  const previewName = preview?.kind === 'family' ? preview.homeName : null;
   const [error, setError] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
   const shake = useSharedValue(0);
@@ -46,6 +50,7 @@ function JoinHomeForm() {
       return;
     }
     haptic.success();
+    pendingInvite.clear();
     // People joining never see prices: whoever runs the home decides on a plan. Navigate before refreshing (see create).
     router.replace('/ready');
     await refresh();
@@ -53,8 +58,12 @@ function JoinHomeForm() {
 
   return (
     <Screen back step={{ current: 2, total: 4 }} footer={<Button title="Join home" onPress={join} loading={joining} disabled={!complete} />}>
-      <MascotGuide mood="thinking" fill={0.6} message="Ask whoever set up Stocky. The code is in their Settings tab and looks like KX4-92P." />
-      <Text style={Type.largeTitle}>Enter your family's code</Text>
+      <MascotGuide
+        mood={previewName ? 'excited' : 'thinking'}
+        fill={0.6}
+        message={previewName ? `Found it! Tap Join and you'll share ${previewName}'s pantry and shopping list.` : 'Ask whoever set up Stocky. The code is in their Settings tab and looks like KX4-92P.'}
+      />
+      <Text style={Type.largeTitle}>{previewName ? `Join ${previewName}` : "Enter your family's code"}</Text>
 
       <Animated.View style={shakeStyle}>
         <TextInput
@@ -67,7 +76,7 @@ function JoinHomeForm() {
           }}
           placeholder="ABC-123"
           placeholderTextColor={Colors.chevron}
-          autoFocus
+          autoFocus={!code}
           autoCapitalize="characters"
           autoCorrect={false}
           autoComplete="off"

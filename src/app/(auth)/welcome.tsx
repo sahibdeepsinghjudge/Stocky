@@ -21,6 +21,7 @@ import { Mascot } from '@/components/mascot';
 import { Screen } from '@/components/screen';
 import { feedback } from '@/lib/feedback';
 import { onboardingIntent } from '@/lib/intent';
+import { usePendingInvite, useInvitePreview } from '@/lib/pending-invite';
 import { makeStyles, useTheme } from '@/providers/theme';
 
 // Groceries scattered around the jar, as in the design. Positions are relative to the 300×300 hero box.
@@ -42,6 +43,11 @@ export default function WelcomeScreen() {
   const { Type } = useTheme();
   const styles = useStyles();
   const reduceMotion = useReducedMotion();
+  // Arrived through an invite link: say whose, and make joining the obvious button.
+  const invite = usePendingInvite();
+  const preview = useInvitePreview(invite);
+  const familyInvite = invite?.kind === 'family';
+  const homeName = preview?.homeName;
   const jarY = useSharedValue(reduceMotion ? 0 : -34);
   const jarScale = useSharedValue(reduceMotion ? 1 : 1.12);
   const tile = useSharedValue(reduceMotion ? 1 : 0);
@@ -81,17 +87,17 @@ export default function WelcomeScreen() {
       footer={
         <>
           <Button
-            title="Get started"
+            title={familyInvite ? (homeName ? `Join ${homeName}` : 'Join my family') : 'Get started'}
             onPress={() => {
-              onboardingIntent.set('create');
+              onboardingIntent.set(familyInvite ? 'join' : 'create');
               router.push('/email');
             }}
           />
           <Button
-            title="I have an invite code"
+            title={familyInvite ? 'Start my own home instead' : 'I have an invite code'}
             variant="plain"
             onPress={() => {
-              onboardingIntent.set('join');
+              onboardingIntent.set(familyInvite ? 'create' : 'join');
               router.push('/email');
             }}
           />
@@ -111,6 +117,19 @@ export default function WelcomeScreen() {
           <Wordmark size={42} />
           <Text style={styles.headline}>Never forget what's at home.</Text>
           <Text style={[Type.body, styles.body]}>See what's running low before it runs out, and shop only for what you need.</Text>
+          {invite ? (
+            <View style={styles.invite} accessibilityLiveRegion="polite">
+              <Text style={styles.inviteText}>
+                {familyInvite
+                  ? homeName
+                    ? `You're invited to ${homeName}${preview && preview.members > 1 ? ` (${preview.members} people)` : ''}. Joining is free.`
+                    : "You're invited to join your family's home. Joining is free."
+                  : homeName
+                    ? `${homeName} sent you Stocky. Start your home and you both get 5 extra free items.`
+                    : 'A friend sent you Stocky. Setting up your home is free.'}
+              </Text>
+            </View>
+          ) : null}
         </Animated.View>
       </View>
     </Screen>
@@ -159,4 +178,6 @@ const useStyles = makeStyles((Colors, Type) => ({
   copy: { alignItems: 'center', gap: 10 },
   headline: { ...Type.largeTitle, fontSize: 30, lineHeight: 36, textAlign: 'center' },
   body: { color: Colors.inkSecondary, textAlign: 'center', maxWidth: 320 },
+  invite: { backgroundColor: Colors.brandTint, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, maxWidth: 340, marginTop: 4 },
+  inviteText: { fontSize: 15, fontWeight: '700', color: Colors.brandText, textAlign: 'center', lineHeight: 21 },
 }));
