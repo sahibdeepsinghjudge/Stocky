@@ -53,6 +53,10 @@ The database refuses a 16th pantry item unless the home is unlocked (`unlocked_u
 
 Try the paid state locally: `node --env-file=.env.local scripts/unlock-home.mjs you@example.com` (`--lock` to undo; needs `SUPABASE_SECRET_KEY`).
 
+## Claude connector (MCP)
+
+`supabase/functions/stocky-mcp` lets Claude list, add, update and check low-stock pantry items as a custom connector. Setup: [supabase/functions/stocky-mcp/README.md](supabase/functions/stocky-mcp/README.md).
+
 ## Before the first Play Store upload
 
 - Fill in `src/constants/links.ts`: privacy policy URL, account-deletion web page URL (Play asks for both), support email.
