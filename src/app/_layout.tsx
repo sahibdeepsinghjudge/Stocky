@@ -12,6 +12,8 @@ import { Button } from '@/components/button';
 import { DialogHost } from '@/components/dialog-host';
 import { Mascot } from '@/components/mascot';
 import { SafeAreaFix } from '@/components/safe-area-fix';
+import '@/lib/install-app'; // web: catch the browser's install prompt as early as possible
+import { checkInstallReferrer } from '@/lib/pending-invite';
 import { setupPurchases } from '@/lib/purchases';
 import { onboardingStep, SessionProvider, useSession } from '@/providers/session';
 import { makeStyles, ThemeProvider, useTheme } from '@/providers/theme';
@@ -54,6 +56,11 @@ function RootNavigator({ fontsLoaded }: { fontsLoaded: boolean }) {
     if (userId) setupPurchases(userId).catch(() => {});
   }, [userId]);
 
+  // Android: an invite link followed by a Play install brings its code along (once per install).
+  useEffect(() => {
+    checkInstallReferrer();
+  }, []);
+
   let content = null;
   if (ready) content = session && error ? <AccountError message={error} onRetry={refresh} onSignOut={signOut} /> : <Routes />;
 
@@ -77,6 +84,9 @@ function Routes() {
   return (
     // Moving between signed-out, onboarding and the app cross-fades rather than sliding.
     <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: Colors.ground } }}>
+      {/* Invite links work in every state: they save the code and move on (see InviteLanding). */}
+      <Stack.Screen name="i/[code]" />
+      <Stack.Screen name="r/[code]" />
       <Stack.Protected guard={!signedIn} redirectTo={home}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>

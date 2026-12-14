@@ -8,6 +8,13 @@ import { supabase } from '@/lib/supabase';
 // "stocky_pro" entitlement and to the current offering's Monthly / Annual / Lifetime packages in RevenueCat.
 
 export const FREE_ITEM_LIMIT = 15;
+/** Each side of a referral earns this many extra free items (see claim_referral in SQL). */
+export const REFERRAL_BONUS = 5;
+/** The referrer's bonus stops growing here (5 friends). */
+export const REFERRAL_BONUS_CAP = 25;
+
+/** This home's free limit: 15 plus whatever referrals have earned it. */
+export const freeLimitOf = (home: { bonus_items?: number | null } | null | undefined) => FREE_ITEM_LIMIT + (home?.bonus_items ?? 0);
 
 const apiKey = Platform.select({
   android: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY,

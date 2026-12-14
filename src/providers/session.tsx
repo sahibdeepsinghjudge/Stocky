@@ -24,6 +24,10 @@ export type Household = {
   unlocked_by: string | null;
   /** Set while usage is paused (away from home): stock doesn't go down. */
   paused_at: string | null;
+  /** Shareable "a friend sent me" code; never lets anyone into the home (that's invite_code). '' until referrals are live. */
+  referral_code: string;
+  /** Extra free items earned through referrals (5 per side, see claim_referral). */
+  bonus_items: number;
 };
 
 type Account = {
@@ -51,6 +55,16 @@ export function onboardingStep(profile: Profile | null, household: Household | n
 
 const EMPTY_ACCOUNT: Account ={ profile: null, household: null, role: null };
 
+/**
+ * Referral fields, read on their own so the app keeps working against a database that
+ * doesn't have them yet (referrals simply stay hidden: referral_code '' and no bonus).
+ */
+async function fetchReferral(homeId: string): Promise<Pick<Household, 'referral_code' | 'bonus_items'>> {
+  const { data, error } = await supabase.from('households').select('referral_code, bonus_items').eq('id', homeId).maybeSingle();
+  if (error || !data) return { referral_code: '', bonus_items: 0 };
+  return data as Pick<Household, 'referral_code' | 'bonus_items'>;
+}
+
 async function fetchAccount(userId: string): Promise<Account> {
   const [profileRes, memberRes] = await Promise.all([
     supabase.from('profiles').select('id, display_name, onboarded_at, mascot').eq('id', userId).single(),
@@ -63,10 +77,11 @@ async function fetchAccount(userId: string): Promise<Account> {
   if (profileRes.error) throw profileRes.error;
   if (memberRes.error) throw memberRes.error;
 
-  const member = memberRes.data as { role: 'owner' | 'member'; households: Household | null } | null;
+  const member = memberRes.data as { role: 'owner' | 'member'; households: Omit<Household, 'referral_code' | 'bonus_items'> | null } | null;
+  const home = member?.households ?? null;
   return {
     profile: profileRes.data,
-    household: member?.households ?? null,
+    household: home ? { ...home, ...(await fetchReferral(home.id)) } : null,
     role: member?.role ?? null,
   };
 }

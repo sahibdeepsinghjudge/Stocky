@@ -23,6 +23,7 @@ node --no-warnings --env-file=.env.local scripts/test-parse-list.mjs
 node --no-warnings --env-file=.env.local scripts/test-shopping.mjs
 node --no-warnings --env-file=.env.local scripts/test-lifetime.mjs
 node --no-warnings --env-file=.env.local scripts/test-account.mjs
+node --no-warnings --env-file=.env.local scripts/test-referral.mjs
 node --no-warnings scripts/test-learning.mjs
 node --no-warnings scripts/test-reminders.mjs
 node --no-warnings scripts/test-streak.mjs
@@ -53,9 +54,30 @@ The database refuses a 16th pantry item unless the home is unlocked (`unlocked_u
 
 Try the paid state locally: `node --env-file=.env.local scripts/unlock-home.mjs you@example.com` (`--lock` to undo; needs `SUPABASE_SECRET_KEY`).
 
+## Growth: invite links and "Give 5, get 5"
+
+- **Family invite link** `stockyapp.apnishop.in/i/<invite code>`: opens the web app (or the Android app once App Links are verified), shows "Join Sharma Home" on Welcome and fills in the code on Join. Shared from onboarding, Settings and the "Bring your family in" card on Pantry (shown when you're alone in a home of 2+ people; "Not now" hides it for 5 days).
+- **Friend referral link** `stockyapp.apnishop.in/r/<referral code>`: a separate code that never lets anyone into your pantry. When a new home starts with it, `claim_referral()` gives both homes 5 extra free items (`households.bonus_items`; the referrer stops at +25). Free limit = 15 + bonus, enforced by `enforce_free_limit`. Shared from Settings → Give 5, get 5, the free-limit card and the Unlock sheet, and at the bottom of every shared shopping list.
+- **Link previews** use `public/og.png` (the Play feature graphic). `invite_preview(code)` lets signed-out visitors see the home's name.
+- **Android install referrer**: a Play link with `&referrer=invite%3D<code>` or `ref%3D<code>` carries the invite through the install (`checkInstallReferrer`, via expo-application). Use `playLinkWith()` once the Play listing is public.
+- **Web install offer**: "Put Stocky on your home screen" card on Pantry (Chrome's install prompt, or Share → Add to Home Screen on iPhone).
+- The app works before `20261216000000_growth.sql` is applied: referral UI stays hidden until the columns exist.
+
 ## Claude connector (MCP)
 
 `supabase/functions/stocky-mcp` lets Claude list, add, update and check low-stock pantry items as a custom connector. Setup: [supabase/functions/stocky-mcp/README.md](supabase/functions/stocky-mcp/README.md).
+
+## Play Store release (1.1.0)
+
+1. `npx eas-cli@latest build -p android --profile production` (adds expo-application, so it's a new native build: OTA updates can't reach older builds' fingerprint).
+2. Android App Links for invite links: Play Console → Setup → App signing → copy the **SHA-256** of the app signing key, then add `public/.well-known/assetlinks.json` to the web app:
+   ```json
+   [{ "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": { "namespace": "android_app", "package_name": "com.stocky.home",
+                  "sha256_cert_fingerprints": ["<SHA-256 from Play Console>"] } }]
+   ```
+   Until then, invite links simply open in the browser (the web app handles them fully).
+3. After the release is live on Play, bump `website/version.json` to `1.1.0` and the new versionCode so older installs see the update card.
 
 ## Before the first Play Store upload
 

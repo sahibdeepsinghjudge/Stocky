@@ -23,7 +23,7 @@ LEARNS YOUR HOME
 Tell Stocky an item is finished, almost out or still half full. Each time, the next estimate gets closer to how your home really uses it. Prefer to set it yourself? Choose how long a pack lasts.
 
 ONE LIST FOR THE FAMILY
-Everyone at home shares the same pantry and shopping list, live on every phone. Join with a simple invite code. The list sorts itself by aisle (veggies, dairy, staples and more), so shopping is quick. Tick things off in the shop, tap "Done shopping", and your pantry restocks itself.
+Everyone at home shares the same pantry and shopping list, live on every phone. Send the invite link on WhatsApp and they're in, no code to type. The list sorts itself by aisle (veggies, dairy, staples and more), so shopping is quick. Tick things off in the shop, tap "Done shopping", and your pantry restocks itself.
 
 STOCK UP IN A MINUTE
 Tap everything you have from a grid of everyday Indian groceries. Stocky fills in the usual pack size. Got a list on WhatsApp? Paste it in. Stocky understands quantities like "2 kg atta" and common Hindi names like dahi and pyaz.
@@ -38,7 +38,7 @@ PRIVATE BY DESIGN
 No ads and no tracking. Sign in with a code sent to your email; there's no password to remember. Delete your account any time from Settings.
 
 FREE TO START
-Track up to 15 items free. One plan unlocks unlimited items for everyone in your home: monthly, yearly or lifetime.
+Track up to 15 items free. Invite a friend and you both get 5 more free items. One plan unlocks unlimited items for everyone in your home: monthly, yearly or lifetime.
 
 Stocky is made by apnishop.com.
 Privacy policy: https://stocky.apnishop.in/privacy/

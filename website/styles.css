@@ -135,3 +135,6 @@ li { margin: 4px 0; }
 
 footer { margin: 48px 0 32px; padding-top: 20px; border-top: 1px solid var(--hairline); font-size: 15px; color: var(--ink-2); }
 footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 10px; }
+
+.cta { margin: 0 0 14px; }
+.cta .button { display: inline-flex; }

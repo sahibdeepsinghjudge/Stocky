@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
-import { Linking, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
@@ -21,9 +21,10 @@ import { connectorSupported } from '@/lib/connector';
 import { feedback, setSounds, useSoundsOn } from '@/lib/feedback';
 import { haptic } from '@/lib/haptics';
 import { formatInviteCode, inviteMessage } from '@/lib/invite';
+import { shareOnWhatsApp, shareText } from '@/lib/share';
 import { useMembers } from '@/lib/members';
 import { disableReminders, enableReminders, remindersSupported, useReminderPref } from '@/lib/notifications';
-import { FREE_ITEM_LIMIT, planOf } from '@/lib/purchases';
+import { freeLimitOf, planOf } from '@/lib/purchases';
 import { usePantry } from '@/providers/pantry';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { openStoreListing, useStoreUpdate } from '@/lib/store-update';
@@ -107,7 +108,7 @@ export default function SettingsScreen() {
       <Text style={styles.section}>Family</Text>
       <View style={styles.invite}>
         <Text style={[Type.title, { color: '#FFFFFF' }]}>Invite family</Text>
-        <Text style={[Type.callout, { color: '#E4E1FF' }]}>They'll see and update the same pantry and list.</Text>
+        <Text style={[Type.callout, { color: '#E4E1FF' }]}>They tap the link and they're in: same pantry, same list. Free for them.</Text>
         <View style={styles.codeRow}>
           <Text style={styles.code} selectable>
             {formatInviteCode(household.invite_code)}
@@ -116,9 +117,10 @@ export default function SettingsScreen() {
             title="Share"
             variant="secondary"
             style={{ height: 50, borderWidth: 0 }}
-            onPress={() => Share.share({ message: inviteMessage(household.name, household.invite_code) })}
+            onPress={() => shareText(inviteMessage(household.name, household.invite_code))}
           />
         </View>
+        <Button title="Send on WhatsApp" variant="whatsapp" style={{ height: 50 }} onPress={() => shareOnWhatsApp(inviteMessage(household.name, household.invite_code))} />
       </View>
 
       <View style={styles.card}>
@@ -154,7 +156,7 @@ export default function SettingsScreen() {
               ? 'Unlocked for everyone at home, for life.'
               : plan.until
                 ? `For everyone at home · renews ${plan.until.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`
-                : `${Math.min(items.length, FREE_ITEM_LIMIT)} of ${FREE_ITEM_LIMIT} free items used.`}
+                : `${Math.min(items.length, freeLimitOf(household))} of ${freeLimitOf(household)} free items used.`}
           </Text>
         </View>
         {/* A label, not a button: the whole card is the button (nested buttons break on web). */}
@@ -168,6 +170,31 @@ export default function SettingsScreen() {
           </View>
         )}
       </PressableScale>
+
+      {household.referral_code ? (
+      <PressableScale
+        pressedScale={0.98}
+        onPress={() => {
+          haptic.tap();
+          router.push('/refer');
+        }}
+        accessibilityRole="button"
+        accessibilityLabel="Give 5, get 5. Invite friends to Stocky"
+        style={[styles.card, styles.plan]}>
+        <View style={styles.gift}>
+          <Text style={{ fontSize: 26 }}>🎁</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={Type.headline}>Give 5, get 5</Text>
+          <Text style={Type.footnote}>
+            {household.bonus_items ? `+${household.bonus_items} free items earned so far. ` : ''}Friends who start with your link get 5 extra items, and so do you.
+          </Text>
+        </View>
+        <View style={styles.upgrade}>
+          <Text style={styles.upgradeText}>Invite</Text>
+        </View>
+      </PressableScale>
+      ) : null}
 
       <View style={[styles.card, styles.setting]}>
         {remindersSupported ? (
@@ -361,6 +388,7 @@ function SettingsRow({ label, detail, onPress, destructive, last }: { label: str
 }
 
 const useStyles = makeStyles((Colors, Type) => ({
+  gift: { width: 48, height: 48, borderRadius: 14, backgroundColor: Colors.brandTint, alignItems: 'center', justifyContent: 'center' },
   invite: { backgroundColor: Colors.brand, borderRadius: 24, padding: 18, gap: 8 },
   update: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.brand, borderRadius: Radius.card, padding: 14 },
   codeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },

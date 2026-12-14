@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { interpolateColor, LayoutAnimationConfig, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
@@ -15,6 +15,8 @@ import { AISLE_EMOJI, AISLE_ORDER, categoryOf, stepAmount, UNIT_DEFAULTS } from 
 import { CATEGORY_LABELS, useCatalog, type CatalogItem } from '@/lib/catalog';
 import { feedback } from '@/lib/feedback';
 import { haptic } from '@/lib/haptics';
+import { listFooter } from '@/lib/invite';
+import { shareText } from '@/lib/share';
 import { parseList, searchCatalog } from '@/lib/parse-list';
 import { addToList, finishShopping, listEntryFor, listEntryForCatalog, removeFromList, setDone, updateEntry, type ShoppingItem } from '@/lib/shopping';
 import { isRunningLow, stockLabel, stockOf } from '@/lib/stock';
@@ -232,10 +234,11 @@ export default function ShoppingListScreen() {
     });
 
   const shareList = () => {
+    // WhatsApp formatting (*bold*) reads well there and harmlessly elsewhere.
     const text = aisles
-      .map((a) => `${CATEGORY_LABELS[a.key] ?? 'Other'}\n${a.rows.map((r) => `• ${r.name} — ${formatAmount(r.amount, r.unit, r.count_noun)}`).join('\n')}`)
+      .map((a) => `*${CATEGORY_LABELS[a.key] ?? 'Other'}*\n${a.rows.map((r) => `• ${r.name} — ${formatAmount(r.amount, r.unit, r.count_noun)}`).join('\n')}`)
       .join('\n\n');
-    Share.share({ message: `${household.name} shopping list:\n\n${text}` });
+    shareText(`🛒 *${household.name} shopping list*\n\n${text}${household.referral_code ? `\n\n${listFooter(household.referral_code)}` : ''}`, 'The list');
   };
 
   const renderRow = (row: ShoppingItem, first: boolean) => (

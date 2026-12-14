@@ -11,7 +11,7 @@ import { Radius } from '@/constants/theme';
 import { notify } from '@/lib/confirm';
 import { haptic } from '@/lib/haptics';
 import { useMembers } from '@/lib/members';
-import { FREE_ITEM_LIMIT, getSubscriptionDetails, openManageSubscription, planOf, restorePurchase, type SubscriptionDetails } from '@/lib/purchases';
+import { freeLimitOf, getSubscriptionDetails, openManageSubscription, planOf, restorePurchase, type SubscriptionDetails } from '@/lib/purchases';
 import { useSession } from '@/providers/session';
 import { makeStyles, useTheme } from '@/providers/theme';
 
@@ -55,7 +55,7 @@ export default function SubscriptionSheet() {
   const statusTone = status === 'Active' || status === 'Lifetime' ? 'plenty' : status === 'Free' ? 'brand' : 'soon';
 
   const rows: { label: string; value: string }[] = [
-    { label: 'Plan', value: kind === 'lifetime' ? 'Lifetime (one-time)' : kind === 'yearly' ? 'Yearly' : kind === 'monthly' ? 'Monthly' : plan.unlocked ? 'Subscription' : `Up to ${FREE_ITEM_LIMIT} items` },
+    { label: 'Plan', value: kind === 'lifetime' ? 'Lifetime (one-time)' : kind === 'yearly' ? 'Yearly' : kind === 'monthly' ? 'Monthly' : plan.unlocked ? 'Subscription' : `Up to ${freeLimitOf(household)} items` },
     { label: 'Covers', value: `Everyone in ${household.name}` },
   ];
   if (plan.until) rows.push({ label: cancelled ? 'Unlocked until' : 'Renews on', value: longDate(plan.until) });
@@ -136,12 +136,12 @@ export default function SubscriptionSheet() {
 
   function noteBody() {
     const until = plan.until ? longDate(plan.until) : 'the end of the period';
-    if (!plan.unlocked) return `${household!.name} is on the free plan: up to ${FREE_ITEM_LIMIT} items, nothing to pay or cancel.`;
+    if (!plan.unlocked) return `${household!.name} is on the free plan: up to ${freeLimitOf(household)} items, nothing to pay or cancel.`;
     if (plan.lifetime) return `This was a one-time purchase, so there's no subscription and nothing will be charged again.`;
     if (!isBuyer) return `The subscription is on their ${storeName} account, so only they can change or cancel it, from their own phone. You don't pay anything.`;
     if (cancelled) return `It won't renew. Everyone at home keeps Stocky Pro until ${until}, then it goes back to the free plan. Nothing in your pantry is deleted.`;
     if (details?.billingIssue) return `Update your payment method in ${storeName} to keep Stocky Pro for everyone at home.`;
-    return `Cancelling happens in ${storeName}. Everyone at home keeps Stocky Pro until ${until}, then it goes back to the free plan (${FREE_ITEM_LIMIT} items). Nothing in your pantry is deleted.`;
+    return `Cancelling happens in ${storeName}. Everyone at home keeps Stocky Pro until ${until}, then it goes back to the free plan (${freeLimitOf(household)} items). Nothing in your pantry is deleted.`;
   }
 }
 

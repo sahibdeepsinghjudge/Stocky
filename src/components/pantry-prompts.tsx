@@ -14,12 +14,27 @@ import { haptic } from '@/lib/haptics';
 import { dismissReminderOffer, enableReminders, useReminderPref } from '@/lib/notifications';
 import { snoozeNudge, useNudges } from '@/lib/nudge';
 import { setLevel } from '@/lib/pantry-actions';
-import { FREE_ITEM_LIMIT, planOf } from '@/lib/purchases';
+import { freeLimitOf, planOf, REFERRAL_BONUS_CAP } from '@/lib/purchases';
+import { inviteMessage } from '@/lib/invite';
+import { useInstallOffer } from '@/lib/install-app';
+import { useMembers } from '@/lib/members';
+import { shareOnWhatsApp } from '@/lib/share';
 import { addToList, listEntryFor } from '@/lib/shopping';
 import { friendlyError } from '@/lib/supabase';
 import { usePantry } from '@/providers/pantry';
 import { useSession } from '@/providers/session';
 import { makeStyles, useTheme } from '@/providers/theme';
+
+// "Bring your family in" comes back at most every 5 days after "Not now".
+const FAMILY_NUDGE_KEY = 'stocky.familyNudgeSnoozedAt';
+const FAMILY_NUDGE_SNOOZE = 5 * 86_400_000;
+const familyNudgeSnoozed = () => {
+  try {
+    return Date.now() - Number(globalThis.localStorage?.getItem(FAMILY_NUDGE_KEY) ?? 0) < FAMILY_NUDGE_SNOOZE;
+  } catch {
+    return false;
+  }
+};
 
 function when(t: number, now: number) {
   const days = Math.floor((now - t) / 86_400_000);
@@ -45,6 +60,9 @@ export function PantryPrompts() {
   const nudges = useNudges(items, household?.low_alert_days ?? 2, now).filter(({ item }) => pausedSince === null && !isListed(item));
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const members = useMembers(household?.id);
+  const installOffer = useInstallOffer();
+  const [familySnoozed, setFamilySnoozed] = useState(familyNudgeSnoozed);
 
   const answer = async (finished: boolean) => {
     const { item } = nudges[0];
@@ -136,13 +154,80 @@ export function PantryPrompts() {
     );
   }
 
-  if (!planOf(household).unlocked && items.length >= FREE_ITEM_LIMIT - 5) {
-    const left = Math.max(0, FREE_ITEM_LIMIT - items.length);
-    return (
+  const limit = freeLimitOf(household);
+  const left = Math.max(0, limit - items.length);
+  const showLimit = !planOf(household).unlocked && items.length >= limit - 5;
+  const canEarn = !!household?.referral_code && household.bonus_items < REFERRAL_BONUS_CAP;
+  const limitCard = (
+    <View style={styles.limitCard}>
       <Pressable onPress={() => router.push('/unlock')} style={styles.limit} accessibilityRole="button">
         <Text style={styles.limitText}>{left ? `${left} free ${left === 1 ? 'item' : 'items'} left` : 'Free items used up'}</Text>
         <Text style={styles.limitLink}>See plans ›</Text>
       </Pressable>
+      {canEarn ? (
+        <Pressable onPress={() => router.push('/refer')} style={[styles.limit, styles.limitEarn]} accessibilityRole="button">
+          <Text style={styles.limitText}>🎁 Invite a friend, you both get 5 more</Text>
+          <Text style={styles.limitLink}>Invite ›</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+  if (showLimit && left <= 2) return limitCard;
+
+  // Alone in a home where more people eat: Stocky is at its best when everyone can say "milk's finished".
+  if (household && members.length === 1 && household.people_count > 1 && items.length >= 3 && !familySnoozed) {
+    const others = household.people_count - 1;
+    return (
+      <Animated.View key="family" entering={Motion.enter} style={styles.card}>
+        <View style={styles.head}>
+          <Mascot size={52} mood="excited" fill={0.7} />
+          <View style={{ flex: 1 }}>
+            <Text style={Type.headline}>Bring your family in</Text>
+            <Text style={Type.footnote}>
+              {others === 1 ? '1 more person eats' : `${others} more people eat`} at home. When they join, anyone can mark the milk finished and everyone sees the same list.
+            </Text>
+          </View>
+        </View>
+        <View style={styles.buttons}>
+          <Button title="Send invite" variant="whatsapp" style={styles.button} onPress={() => shareOnWhatsApp(inviteMessage(household.name, household.invite_code))} />
+          <Button
+            title="Not now"
+            variant="secondary"
+            style={styles.button}
+            onPress={() => {
+              try {
+                globalThis.localStorage?.setItem(FAMILY_NUDGE_KEY, String(Date.now()));
+              } catch {}
+              setFamilySnoozed(true);
+            }}
+          />
+        </View>
+      </Animated.View>
+    );
+  }
+
+  if (showLimit) return limitCard;
+
+  // Web app: put Stocky on the home screen so it's one tap away in the kitchen.
+  if (installOffer.kind && items.length >= 3) {
+    return (
+      <Animated.View key="install" entering={Motion.enter} style={styles.card}>
+        <View style={styles.head}>
+          <Mascot size={52} mood="happy" fill={0.8} tile />
+          <View style={{ flex: 1 }}>
+            <Text style={Type.headline}>Put Stocky on your home screen</Text>
+            <Text style={Type.footnote}>
+              {installOffer.kind === 'ios'
+                ? 'Tap the Share button in Safari, then "Add to Home Screen". Stocky opens like an app, one tap from the kitchen.'
+                : 'It opens like an app, one tap from the kitchen. Free, and it takes no space.'}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.buttons}>
+          {installOffer.kind === 'prompt' ? <Button title="Add Stocky" style={styles.button} onPress={installOffer.install} /> : null}
+          <Button title={installOffer.kind === 'ios' ? 'Got it' : 'Not now'} variant="secondary" style={styles.button} onPress={installOffer.dismiss} />
+        </View>
+      </Animated.View>
     );
   }
 
@@ -156,8 +241,10 @@ const useStyles = makeStyles((Colors, Type) => ({
   bell: { width: 48, height: 48, borderRadius: 14, backgroundColor: Colors.brandTint, alignItems: 'center', justifyContent: 'center' },
   buttons: { flexDirection: 'row', gap: 10 },
   button: { flex: 1, height: 46, paddingHorizontal: 10 },
-  limit: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: Colors.card, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12 },
-  limitText: { fontSize: 14, fontWeight: '600', color: Colors.inkSecondary },
+  limitCard: { backgroundColor: Colors.card, borderRadius: 14, overflow: 'hidden' },
+  limitEarn: { borderTopWidth: 1, borderTopColor: Colors.hairline },
+  limit: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
+  limitText: { flexShrink: 1, fontSize: 14, fontWeight: '600', color: Colors.inkSecondary },
   limitLink: { fontSize: 14, fontWeight: '700', color: Colors.brandText },
   note: { backgroundColor: Colors.brandTint, borderRadius: 14, padding: 12 },
   noteText: { fontSize: 14, fontWeight: '600', color: Colors.brandText, lineHeight: 20 },
