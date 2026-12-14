@@ -17,6 +17,7 @@ import { LINKS } from '@/constants/links';
 import { Motion } from '@/constants/motion';
 import { Radius } from '@/constants/theme';
 import { confirmDialog, notify } from '@/lib/confirm';
+import { connectorSupported } from '@/lib/connector';
 import { feedback, setSounds, useSoundsOn } from '@/lib/feedback';
 import { haptic } from '@/lib/haptics';
 import { formatInviteCode, inviteMessage } from '@/lib/invite';
@@ -250,6 +251,7 @@ export default function SettingsScreen() {
           }
         />
         <SettingsRow label="Manage subscription" detail={plan.unlocked ? (plan.lifetime ? 'Lifetime' : 'Pro') : 'Free'} onPress={() => router.push('/subscription')} />
+        {connectorSupported ? <SettingsRow label="Connect Claude" detail="Ask about your pantry" onPress={() => router.push('/connect-claude')} /> : null}
         <SettingsRow label="Privacy policy" onPress={() => WebBrowser.openBrowserAsync(LINKS.privacyPolicy)} last />
       </View>
 

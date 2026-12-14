@@ -427,3 +427,7 @@ enabled = true
 # Called by RevenueCat (not a signed-in user): it checks its own shared secret instead of a JWT.
 [functions.revenuecat-webhook]
 verify_jwt = false
+
+# Called by Claude's custom connector (not a signed-in user): it checks a connector token instead of a JWT.
+[functions.stocky-mcp]
+verify_jwt = false
