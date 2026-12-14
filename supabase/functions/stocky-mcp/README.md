@@ -35,7 +35,12 @@ npx supabase functions deploy stocky-mcp --no-verify-jwt
 
 ## Make a token
 
-Supabase dashboard → SQL editor, for the account whose home Claude should see:
+**In the app (web for now):** Settings → Connect Claude → Create link. It shows the full connector
+URL once, with a copy button. Only a hash is stored, so the app can't show it again: "Make a new link"
+replaces it (the old one stops working), and "Turn off" removes it. The Android app hides this until
+`connectorSupported` in `src/lib/connector.ts` is opened up (copying there will need `expo-clipboard`).
+
+**From the SQL editor**, for the account whose home Claude should see:
 
 ```sql
 select public.issue_connector_token('you@example.com');
